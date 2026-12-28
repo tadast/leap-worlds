@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lava Jungle: motion test</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="stage">
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+
+  <div id="prompt" aria-live="polite"></div>
+  <div id="flash"></div>
+  <div id="hint"></div>
+
+  <section id="panel">
+    <h1>Lava Jungle: motion test</h1>
+    <p>Put the camera at the height of the child's chest. The child stands about 2.5 m away, with 1 m of free floor on each side.</p>
+    <p>The video stays on this computer.</p>
+    <button id="start">Start the camera</button>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <section id="results" hidden>
+    <h1 id="verdict"></h1>
+    <p>Clear the check mark if the child did not do the move. The score then ignores that row.</p>
+    <table>
+      <thead><tr><th>Child did it</th><th>Asked</th><th>Result</th><th>Time</th><th>Other moves detected</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button id="again">Run the test again</button>
+    <button id="close" class="quiet">Free play</button>
+  </section>
+
+  <footer id="bar" hidden>
+    <button id="run">Run the test (10 moves)</button>
+    <button id="recalibrate" class="quiet">Calibrate again</button>
+    <span id="stats"></span>
+  </footer>
+</main>
+<script type="module" src="src/motion-test.js"></script>
+</body>
+</html>
