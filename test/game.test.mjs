@@ -73,18 +73,16 @@ test('each word and each world has a voice file', () => {
   for (const w of words) assert.ok(existsSync(new URL(`../audio/voice/${w}.wav`, import.meta.url)), w);
 });
 
-test('the level menu moves one step for each side step, and a jump chooses', () => {
+test('in the level menu, a jump chooses and a duck shows the next level', () => {
   const s = createSelector();
-  const at = (t, lane, action = 'none') => s.update(t, { lane, action });
-  assert.equal(at(0, 'center', 'jump'), 0, 'a jump that started before the menu does not count');
-  assert.equal(at(0.5, 'center'), 0);
-  assert.equal(at(1, 'right'), 1);
-  assert.equal(at(1.5, 'right'), 0);
-  assert.equal(at(1.8, 'center'), 0);
-  assert.equal(at(2, 'left'), -1);
-  assert.equal(at(3.5, 'left'), -1, 'a player who stays at one side continues');
-  assert.equal(at(3.6, 'left', 'jump'), 'choose');
-  assert.equal(at(3.7, 'left', 'jump'), 0, 'one jump chooses one time');
+  const at = (action) => s.update({ action });
+  assert.equal(at('jump'), null, 'a jump that started before the menu does not count');
+  assert.equal(at('none'), null);
+  assert.equal(at('duck'), 'next');
+  assert.equal(at('duck'), null, 'one duck is one step');
+  assert.equal(at('none'), null);
+  assert.equal(at('jump'), 'choose');
+  assert.equal(at('jump'), null, 'one jump chooses one time');
 });
 
 test('in 300 random games, each level has the correct moves and enough variation', () => {

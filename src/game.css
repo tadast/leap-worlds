@@ -9,35 +9,51 @@ header button { font-size: 16px; background: rgb(16 35 28 / .55) !important; }
 #track { height: 10px; margin: 0 22px; border-radius: 5px; background: rgb(16 35 28 / .4); overflow: hidden; }
 #progress { height: 100%; background: var(--leaf); transform: scaleX(0); transform-origin: left; }
 
-#cue { position: absolute; top: 17%; left: 50%; width: 19vh; height: 19vh; margin-left: -9.5vh; }
+/* The sign is at the top left, so that the player sees the road. */
+#cue { position: absolute; top: 17%; left: max(3vw, 10vh); width: 25vh; height: 25vh; }
 #cue svg { position: absolute; inset: 0; filter: drop-shadow(0 .6vh 0 rgb(0 0 0 / .3)); }
 #cue circle { fill: var(--move); }
 #cue .dot, #cue path { fill: #fff; }
 #ring { position: absolute; inset: 0; border: 1vh solid #fff; border-radius: 50%; }
-#cue-word { position: absolute; top: 122%; left: 50%; transform: translateX(-50%); padding: .2vh 2.4vh .6vh; border-radius: 2vh; background: var(--move); color: #fff; font-size: 5vh; font-weight: 900; line-height: 1.15; }
+#cue-word { position: absolute; top: 122%; left: 50%; transform: translateX(-50%); padding: .2vh 2.4vh .6vh; border-radius: 2vh; background: var(--move); color: #fff; font-size: 6.5vh; font-weight: 900; line-height: 1.15; }
 
 #cue-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17vh; line-height: 1; text-shadow: none; }
-/* The picture of the thing to pick is at the left, so that it does not hide the things in the lanes. */
-#cue.pick { top: 17%; left: 15%; width: 25vh; height: 25vh; margin-left: -12.5vh; }
 #cue.pick circle { fill: #fff; stroke: var(--move); stroke-width: 6; }
 #cue.pick #cue-balloon { fill: var(--move); }
-#cue.pick #cue-word { text-shadow: 0 .4vh .6vh rgb(0 0 0 / .6); font-size: 6.5vh; }
+#cue.pick #cue-word { text-shadow: 0 .4vh .6vh rgb(0 0 0 / .6); }
+/* A narrow screen has no free space at the side. The sign is then small, above the road. */
+@media (max-aspect-ratio: 1/1) {
+  #cue { top: 13%; left: 50%; width: 13vh; height: 13vh; margin-left: -6.5vh; }
+  #cue-icon { font-size: 9vh; }
+  #cue-word { font-size: 4vh; }
+}
 
 #stage.menus #game > header, #stage.menus #track { display: none; }
 #stage.menus #game::before { display: none; }
 #select { position: absolute; inset: auto 0 0; padding: 0 3vw 3vh; text-align: center; }
-#cards { display: flex; justify-content: center; align-items: flex-end; gap: 1.2vw; }
-#cards button { flex: 1; max-width: 18vw; min-width: 0; margin: 0; padding: 1.4vh 1vw 1.8vh; border-radius: 3vh; background: rgb(16 35 28 / .78); color: var(--cream); font-size: min(3.6vh, 2vw); font-weight: 900; line-height: 1.1; transition: transform .18s ease-out; }
-#cards span { display: block; font-size: 12vh; line-height: 1.15; }
-#cards .on { background: #ffd23f; color: #2a1a22; transform: translateY(-3vh) scale(1.1); box-shadow: 0 1.2vh 0 rgb(0 0 0 / .3); }
+#cards { position: relative; height: 38vh; }
+#cards button { position: absolute; bottom: 0; left: 50%; width: 17vw; height: 23vh; margin: 0 0 0 -8.5vw; padding: 1.4vh .4vw; border-radius: 3.4vh; background: rgb(16 35 28 / .82); color: var(--cream); font-size: min(3.4vh, 1.9vw); font-weight: 900; line-height: 1.1; transform: translateX(calc(var(--place) * 18.5vw + sign(var(--place)) * 4vw)); transition: transform .3s ease-out, width .3s, height .3s, margin .3s; }
+#cards span { display: block; font-size: min(12vh, 11vw); line-height: 1.2; }
+#cards .on { z-index: 1; width: 24vw; height: 31vh; margin-left: -12vw; background: #ffd23f; color: #2a1a22; font-size: min(4.8vh, 2.7vw); box-shadow: 0 1.2vh 0 rgb(0 0 0 / .3); }
+#cards .on span { padding-top: 2vh; font-size: min(17vh, 16vw); }
+#cards .last { animation: enter .35s ease-out; transition: none; } /* this card comes from the other side */
+@keyframes enter { from { opacity: 0; } }
+/* The signs show the two moves of this menu. */
+#cards .on::before, #cards .next::before { position: absolute; top: -4.6vh; left: 50%; padding: 0 2.4vh; border-radius: 4.5vh; color: #fff; font-size: 5.4vh; line-height: 8vh; white-space: nowrap; transform: translateX(-50%); }
+#cards .on::before { content: '↑ Jump'; background: #1b9a42; }
+#cards .next::before { content: '↓ Duck'; background: #7a3fd6; font-size: 4.4vh; line-height: 6.8vh; }
 #cards .chosen { animation: chosen .5s ease-out; }
-@keyframes chosen { 40% { transform: translateY(-9vh) scale(1.25); } }
-#select-help { display: inline-block; margin: 2.4vh 0 0; padding: .8vh 3vh; border-radius: 2vh; background: rgb(16 35 28 / .8); font-size: 3.4vh; font-weight: 700; }
+@keyframes chosen { 40% { transform: translateY(-7vh) scale(1.15); } }
+@media (max-aspect-ratio: 1/1) {
+  #cards button { width: 26vw; margin-left: -13vw; font-size: 3.2vw; transform: translateX(calc(var(--place) * 28vw + sign(var(--place)) * 8vw)); }
+  #cards .next::before { padding: 0 1.4vh; font-size: 3.4vh; }
+  #cards .on { width: 44vw; margin-left: -22vw; font-size: 5vw; }
+  #select { overflow: hidden; }
+}
 #jump-hint { visibility: hidden; font-size: 24px; font-weight: 800; color: #ffe14d; }
 #jump-hint.on { visibility: visible; }
 
-#banner { position: absolute; top: 20%; left: 5%; opacity: 0; pointer-events: none; font-weight: 900; line-height: 1; }
-#banner.low { top: 62%; }
+#banner { position: absolute; top: 60%; left: 5%; opacity: 0; pointer-events: none; font-weight: 900; line-height: 1; }
 #banner.on { animation: slide 2.4s ease-out; }
 #banner-level { font-size: 4.5vh; color: #ffe14d; }
 #banner-name { font-size: 9vh; max-width: 5.5em; text-shadow: 0 .6vh 0 rgb(0 0 0 / .35), 0 0 2.4vh rgb(0 0 0 / .55); }

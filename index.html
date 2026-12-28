@@ -41,7 +41,7 @@
 
   <section>
     <h2>Five worlds</h2>
-    <p>To select a world, step to the left or right, then jump.</p>
+    <p>Duck to see the next world. Jump to choose it.</p>
     <div class="worlds">
       <figure><img src="images/jungle.jpg" alt="The girl runs on a bridge with crocodiles" width="1120" height="602" loading="lazy"><figcaption><b>Lava Jungle</b> Run across a river, through caves, and past a volcano.</figcaption></figure>
       <figure><img src="images/mall.jpg" alt="The girl rides in a shopping cart below toy animals" width="1120" height="602" loading="lazy"><figcaption><b>Shopping Mall</b> Race in a shopping cart and pick the correct toy.</figcaption></figure>
@@ -51,16 +51,44 @@
     </div>
   </section>
 
-  <section>
+  <section class="prepare">
+    <div>
     <h2>Prepare the room</h2>
     <ol>
-      <li>Use a laptop, or a computer with a camera. The game is tested in Chrome on a Mac.</li>
+      <li>Use a laptop, or a computer with a camera.</li>
       <li>Put the camera at the height of the child's chest.</li>
       <li>The child stands about 2.5 m from the camera. Keep 1 m of floor free on each side.</li>
+      <li>Mark three spots on the floor with tape, if you like. A step to the left or right is about 0.5 m.</li>
       <li>Open the game, click <b>Play with the camera</b>, and allow the camera.</li>
       <li>Leave the picture, so that the camera sees only the child.</li>
     </ol>
     <p class="caution"><b>Caution:</b> Children jump and move fast in this game. Remove toys, rugs that slide, and sharp furniture first. Stay near your child.</p>
+    </div>
+    <figure class="room">
+      <svg viewBox="0 0 720 830" role="img" aria-labelledby="room-title room-text">
+        <!-- The scale is 200 units for 1 m. -->
+        <title id="room-title">The room from above</title>
+        <desc id="room-text">The TV is at the top. The laptop is in front of the TV, and its camera points at the child. The child stands on the center spot, 2.5 m from the camera. The left and right spots are 0.5 m from the center spot. The floor is free for 1 m on each side of the center spot.</desc>
+        <rect class="floor" x="160" y="490" width="400" height="260" rx="22"/>
+        <path class="view" d="M360 90 L10 750 H710 Z"/>
+        <rect class="table" x="190" y="58" width="340" height="88" rx="10"/>
+        <rect class="tv" x="235" y="22" width="250" height="24" rx="6"/><text class="start" x="500" y="44">TV</text>
+        <rect class="keys" x="324" y="92" width="72" height="44" rx="5"/><rect class="screen" x="324" y="82" width="72" height="11" rx="4"/><circle class="lens" cx="360" cy="90" r="5"/>
+        <text class="start" x="412" y="112">Laptop</text>
+        <path class="dim" d="M360 150 V536 M352 150 H368 M352 536 H368"/><text class="start" x="376" y="350">2.5 m</text>
+        <text class="start small" x="178" y="524">Free floor</text>
+        <circle class="left-spot" cx="260" cy="590" r="43"/><path class="mark" d="M278 590 H244 M256 577 L243 590 L256 603"/><text x="260" y="664">Left</text>
+        <circle class="center-spot" cx="360" cy="590" r="43"/><text x="360" y="664">Center</text>
+        <circle class="right-spot" cx="460" cy="590" r="43"/><path class="mark" d="M442 590 H476 M464 577 L477 590 L464 603"/><text x="460" y="664">Right</text>
+        <g class="child"><path class="arms" d="M336 598 L326 566 M384 598 L394 566"/><circle class="hand" cx="325" cy="562" r="8"/><circle class="hand" cx="395" cy="562" r="8"/><rect class="dress" x="326" y="584" width="68" height="34" rx="17"/><circle class="hair" cx="360" cy="594" r="21"/><circle class="hair" cx="360" cy="621" r="11"/><path class="band" d="M343 606 Q360 618 377 606"/></g>
+        <text class="start small" x="378" y="530">Child</text>
+        <path class="dim" d="M263 690 H357 M263 682 V698 M357 682 V698"/><text class="small" x="310" y="721">0.5 m</text>
+        <path class="dim" d="M363 690 H457 M363 682 V698 M457 682 V698"/><text class="small" x="410" y="721">0.5 m</text>
+        <path class="dim" d="M163 776 H357 M163 768 V784 M357 768 V784"/><text class="small" x="260" y="807">1 m</text>
+        <path class="dim" d="M363 776 H557 M363 768 V784 M557 768 V784"/><text class="small" x="460" y="807">1 m</text>
+      </svg>
+      <figcaption>The room from above. You can also play without a TV.</figcaption>
+    </figure>
   </section>
 
   <section id="tv">
@@ -85,8 +113,21 @@
           <li>On the Mac, open Control Center and click <b>Screen Mirroring</b>.</li>
           <li>Select your TV. If the TV shows a code, type it on the Mac.</li>
           <li>If the sound stays on the Mac, open <b>Sound</b> in Control Center and select the TV.</li>
-          <li>Press Control + Command + F in Chrome for the full screen.</li>
+          <li>Press Control + Command + F in the browser for the full screen.</li>
         </ol>
+      </article>
+      <article>
+        <h3>Chromecast</h3>
+        <p>This works with a Chromecast, a Google TV Streamer, and TVs that have Google Cast. You need the Chrome browser.</p>
+        <ol>
+          <li>Connect the computer and the Chromecast to the same Wi-Fi network.</li>
+          <li>Open the game in Chrome.</li>
+          <li>Click the menu <b>⋮</b> at the top right. Select <b>Cast, save, and share</b>, then <b>Cast…</b></li>
+          <li>Select your TV. Chrome sends this tab, and the sound plays on the TV.</li>
+          <li>If a Mac asks for permission, allow Chrome in System Settings.</li>
+          <li>To stop, click the Cast button next to the address bar, then <b>Stop casting</b>.</li>
+        </ol>
+        <p>Do not use <b>Cast screen</b>. The sound can then stay on the computer.</p>
       </article>
       <article>
         <h3>Wireless from Windows</h3>
@@ -103,7 +144,7 @@
 
   <section>
     <h2>Privacy</h2>
-    <p>The game looks at the camera picture inside your browser. It does not record, save, or send the video. There are no accounts, no cookies, no ads, and no visitor statistics. <a href="privacy.html">Read the privacy statement</a>.</p>
+    <p>The game looks at the camera picture inside your browser. It does not record, save, or send the video. There are no cookies, no analytics, no tracking, no ads, and no accounts. <a href="privacy.html">Read the privacy statement</a>.</p>
     <a class="button" href="play.html">Play now</a>
   </section>
 </main>

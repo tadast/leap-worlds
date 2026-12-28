@@ -17,29 +17,29 @@ const world = (id, title, icon, options, parts) => ({
   ],
 });
 
-// `speed` is in units for each second. `key` moves the song up or down, in half tones.
+// `speed` is in units for each second. The music of each world is in `soundtracks.js`.
 export const WORLDS = [
-  world('jungle', 'Lava Jungle', '🌋', { ride: 'run', speed: 12, key: 0, lead: 'marimba' }, [
+  world('jungle', 'Lava Jungle', '🌋', { ride: 'run', speed: 12 }, [
     ['river', 'River', steady(2, 6, LANES)],
     ['caves', 'Caves', steady(2, 6, ACTIONS)],
     ['volcano', 'Volcano', steady(1, 12, [...LANES, ...ACTIONS])],
   ]),
-  world('mall', 'Shopping Mall', '🛒', { ride: 'cart', speed: 10, key: 2, lead: 'organ' }, [
+  world('mall', 'Shopping Mall', '🛒', { ride: 'cart', speed: 10 }, [
     ['hall', 'Cart race', steady(2, 6, LANES)],
     ['toys', 'Toy shop', picks('animal', 6)],
     ['sale', 'Big sale', steady(1, 12, [...LANES, ...ACTIONS])],
   ]),
-  world('snow', 'Snow Ride', '🛷', { ride: 'sleigh', speed: 15, key: 5, lead: 'bell' }, [
+  world('snow', 'Snow Ride', '🛷', { ride: 'sleigh', speed: 15 }, [
     ['forest', 'Snow forest', steady(2, 6, LANES)],
     ['icecave', 'Ice cave', steady(2, 6, ACTIONS)],
     ['aurora', 'Northern lights', steady(1, 12, [...LANES, ...ACTIONS])],
   ]),
-  world('garden', 'Fruit Garden', '🍎', { ride: 'scooter', speed: 7.5, key: -3, lead: 'pluck' }, [
+  world('garden', 'Fruit Garden', '🍎', { ride: 'scooter', speed: 7.5 }, [
     ['orchard', 'Pick the fruit', picks('fruit', 6)],
     ['balloons', 'Catch the balloon', picks('color', 6)],
     ['farm', 'Pick and jump', picksAndActions(['fruit', 'animal', 'color', 'fruit'])],
   ]),
-  world('egypt', 'Ancient Egypt', '🐪', { ride: 'camel', speed: 9, key: 2, lead: 'reed' }, [
+  world('egypt', 'Ancient Egypt', '🐪', { ride: 'camel', speed: 9 }, [
     ['desert', 'Desert', steady(2, 6, LANES)],
     ['pyramid', 'Treasure hunt', picksAndActions(['treasure', 'treasure', 'treasure', 'treasure'])],
     ['nile', 'River Nile', steady(1, 12, [...LANES, ...ACTIONS])],

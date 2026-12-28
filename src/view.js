@@ -39,7 +39,6 @@ export function createView() {
 
       if (section !== shownSection) {
         shownSection = section;
-        $('banner').classList.toggle('low', section.slots.some((s) => s.set)); // the picture of the thing is above
         const [level, name] = section.name.includes(':') ? section.name.split(': ') : ['', section.name];
         $('section').textContent = section.name;
         $('banner-level').textContent = level;

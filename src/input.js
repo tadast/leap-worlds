@@ -19,8 +19,6 @@ export function createKeyboardInput() {
   addEventListener('keyup', (e) => { if (e.key === 'ArrowDown') ducking = false; });
   return {
     latency: 0,
-    /** The level menu calls this after a step, so that each key press is one step. */
-    recenter: () => { lane = 1; },
     prepare: async () => { lane = 1; jumpUntil = 0; ducking = false; },
     state: () => ({
       lane: LANES[lane],

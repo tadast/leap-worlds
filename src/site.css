@@ -35,8 +35,26 @@ section { padding: 72px 0 0; }
 figcaption { padding-top: 10px; }
 figcaption b { display: block; font-size: 23px; }
 
+.prepare { display: grid; grid-template-columns: 1fr minmax(0, 480px); gap: 20px 60px; align-items: center; }
+.room { margin: 0; }
+.room svg { display: block; width: 100%; height: auto; }
+.room figcaption { font-size: 17px; text-align: center; }
+.room text { fill: var(--cream); font-size: 28px; font-weight: 800; text-anchor: middle; }
+.room text.small { font-size: 25px; }
+.room text.start { text-anchor: start; }
+.floor { fill: #2a5141; stroke: var(--leaf); stroke-width: 3; stroke-dasharray: 12 9; }
+.view { fill: var(--sun); opacity: .1; }
+.table { fill: #75492f; }
+.tv { fill: #05090a; stroke: #8fa39a; stroke-width: 3; }
+.keys { fill: #c3ccd1; } .screen { fill: #59656b; } .lens { fill: var(--leaf); }
+.dim { fill: none; stroke: var(--cream); stroke-width: 3; }
+.mark { fill: none; stroke: #14211b; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.left-spot { fill: #6cb9ff; } .center-spot { fill: #ffc928; } .right-spot { fill: #ff86b0; }
+.dress { fill: #9b6bff; } .arms { stroke: #9b6bff; stroke-width: 14; stroke-linecap: round; } .hand { fill: #ffd9bd; }
+.hair { fill: #6b3f24; } .band { fill: none; stroke: #ff86b0; stroke-width: 6; stroke-linecap: round; }
+
 .caution { padding: 16px 20px; border-radius: 16px; background: var(--sun); color: #2a1a05; }
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin: 26px 0; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; margin: 26px 0; }
 .ways article { padding: 24px 26px 12px; border-radius: 22px; background: var(--panel); }
 .tag { margin-left: 6px; padding: 3px 12px; border-radius: 20px; background: var(--leaf); color: var(--night); font-size: 16px; vertical-align: 3px; }
 footer { display: flex; gap: 26px; width: min(1160px, 90vw); margin: 80px auto 0; padding: 26px 0 40px; border-top: 1px solid rgb(255 246 224 / .2); }
@@ -46,6 +64,10 @@ footer { display: flex; gap: 26px; width: min(1160px, 90vw); margin: 80px auto 0
 .text h2 { margin: 44px 0 14px; font-size: 29px; }
 .lead { font-size: 25px; font-weight: 700; line-height: 1.35; }
 
+@media (max-width: 960px) {
+  .prepare { grid-template-columns: minmax(0, 1fr); }
+  .room { max-width: 520px; }
+}
 @media (max-width: 760px) {
   .hero { align-items: end; min-height: 0; }
   .hero img { position: static; height: 46vh; object-position: 70% 50%; }

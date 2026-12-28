@@ -88,7 +88,7 @@ async function calibrate() {
   message('');
 }
 
-/** The level menu. The player steps to one side to go to the next level, and jumps to choose. */
+/** The level menu. A duck shows the next level, and a jump chooses. */
 async function openLevels() {
   await calibrate();
   mode = 'select';
@@ -101,20 +101,26 @@ async function openLevels() {
 function highlight(next, speak = true) {
   world = next;
   view.show(world);
-  [...$('cards').children].forEach((card, i) => { card.className = WORLDS[i] === world ? 'on' : ''; });
+  // The cards are in a circle: the chosen one is in the middle, and the next one is on the right.
+  const count = WORLDS.length;
+  [...$('cards').children].forEach((card, i) => {
+    const after = (i - WORLDS.indexOf(world) + count) % count;
+    const place = after > count / 2 ? after - count : after;
+    card.style.setProperty('--place', place);
+    card.className = place === 0 ? 'on' : place === 1 ? 'next' : place === Math.floor(count / 2) ? 'last' : '';
+  });
   if (!speak) return;
   player.tick();
   player.say(world.id);
 }
 
 function navigate(state) {
-  const step = selector.update(performance.now() / 1000, state);
   if (mode === 'select') $('lost').hidden = state.visible;
-  if (step === 'choose') {
+  const choice = selector.update(state);
+  if (choice === 'choose') {
     if (mode === 'end') run(openLevels); else run(chooseLevel);
-  } else if (step && mode === 'select') {
-    input.recenter?.();
-    highlight(WORLDS[(WORLDS.indexOf(world) + step + WORLDS.length) % WORLDS.length]);
+  } else if (choice === 'next' && mode === 'select') {
+    highlight(WORLDS[(WORLDS.indexOf(world) + 1) % WORLDS.length]);
   }
 }
 
@@ -210,7 +216,7 @@ $('levels').onclick = () => { if (mode === 'end') run(openLevels); };
 $('cards').append(...WORLDS.map((w) => {
   const card = document.createElement('button');
   card.append(Object.assign(document.createElement('span'), { textContent: w.icon }), w.title);
-  card.onclick = () => { if (mode !== 'select' || !selector) return; if (w === world) run(chooseLevel); else highlight(w); };
+  card.onclick = () => { if (mode === 'select' && selector) { highlight(w, false); run(chooseLevel); } };
   return card;
 }));
 $('pause-button').onclick = () => setPaused(true);

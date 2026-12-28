@@ -124,7 +124,7 @@ export function createExplorer() {
     },
     update(dt, { t, now, player, mode, section, distance }) {
       clock += dt;
-      const lane = mode === 'end' || section === 'finale' && t > 82 ? 'center' : player.lane;
+      const lane = mode === 'select' || mode === 'end' || section === 'finale' && t > 82 ? 'center' : player.lane;
       const target = LANE_X[lane] ?? 0;
       const before = x;
       x = damp(x, target, 13, dt);

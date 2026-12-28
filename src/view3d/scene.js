@@ -14,7 +14,7 @@ const MIN_DETECTIONS = [0, 15, 20];
 // `angle` 0 is behind the explorer, and PI is in front.
 const CAMERA = {
   menu: { angle: 2.75, radius: 6.2, height: 2.3, look: 1.35, ahead: 0, shift: 1.9 },
-  select: { angle: 2.75, radius: 7.4, height: 2.1, look: 0.35, ahead: 0, shift: 0 },
+  select: { angle: Math.PI, radius: 8, height: 2.3, look: 0.1, ahead: 0, shift: 0 },
   prepare: { angle: 0, radius: 7, height: 4, look: 1.6, ahead: 6, shift: 0 },
   play: { angle: 0, radius: 7.6, height: 4.9, look: 1.5, ahead: 8, shift: 0 },
   end: { angle: 2.9, radius: 6.8, height: 2.4, look: 1.7, ahead: 0, shift: 2.1 },
