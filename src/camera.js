@@ -15,7 +15,13 @@ export async function openCamera(video) {
 /** Starts the pose worker. */
 export function loadPose() {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./pose-worker.js', import.meta.url), { type: 'module' });
+    // A worker from a blob gets the security policy of the page. A worker from a file does not get it,
+    // and a static host cannot add it. MediaPipe then sends its usage log to Google.
+    // The policy permits `import()` here, but not a normal `import`.
+    const file = JSON.stringify(new URL('./pose-worker.js', import.meta.url).href);
+    const code = `import(${file}).catch((e) => postMessage({ type: 'failed', message: e.message }));`;
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    const worker = new Worker(url, { type: 'module' });
     worker.onerror = (e) => reject(new Error(e.message || 'The pose worker did not start.'));
     worker.onmessage = ({ data }) => {
       if (data.type === 'ready') resolve({ worker, delegate: data.delegate, connections: data.connections });

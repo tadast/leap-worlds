@@ -2,78 +2,112 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="content-security-policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leap Worlds</title>
-<link rel="stylesheet" href="src/style.css">
-<link rel="stylesheet" href="src/game.css">
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
-} }
-</script>
+<title>Leap Worlds: a game that children play with their body</title>
+<meta name="description" content="Leap Worlds is a free browser game for active children. The camera sees steps, jumps, and ducks. The video stays on your computer.">
+<meta property="og:title" content="Leap Worlds">
+<meta property="og:description" content="A free browser game for active children. Step, jump, and duck to the music.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.codeme.lt/leap-worlds/">
+<meta property="og:image" content="https://www.codeme.lt/leap-worlds/images/menu.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/site.css">
 </head>
 <body>
-<main id="stage">
-  <canvas id="scene"></canvas>
-  <div id="game" hidden>
-    <header>
-      <span id="section"></span>
-      <span id="score-box">⭐ <span id="score">0</span></span>
-      <button id="pause-button" class="quiet">Pause</button>
-    </header>
-    <div id="track"><div id="progress"></div></div>
-
-    <div id="cue" hidden>
-      <div id="ring"></div>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="46"/>
-        <path id="cue-arrow" d="M50 18 L79 49 H62 V80 H38 V49 H21 Z"/>
-        <path id="cue-balloon" d="M50 12 C70 12 78 28 76 43 C74 58 60 70 53 73 L57 80 H43 L47 73 C40 70 26 58 24 43 C22 28 30 12 50 12 Z M49 80 h2 v14 h-2 Z"/>
-        <g id="cue-dot"><circle class="dot" cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="12"/></g>
-      </svg>
-      <div id="cue-icon"></div>
-      <div id="cue-word"></div>
-    </div>
-    <div id="banner"><div id="banner-level"></div><div id="banner-name"></div></div>
-    <div id="feedback"></div>
-    <video id="video" playsinline muted></video>
-    <div id="lost" hidden>I cannot see you. Move back a little.</div>
-  </div>
-
-  <section id="select" hidden>
-    <div id="cards"></div>
-    <p id="select-help"><b>⬅️ ➡️</b> Step to a level <b>⬆️</b> Jump to choose</p>
-  </section>
-
-  <div id="message" hidden><div id="message-main"></div><div id="message-small"></div></div>
-
-  <section id="menu" class="card">
+<header class="hero">
+  <img src="images/hero.jpg" alt="A girl in a kitty dress waves on a jungle path" width="2000" height="1076">
+  <div class="hero-text">
     <h1>Leap Worlds</h1>
-    <p>Move with the music for 90 seconds. Step left and right, jump, and duck. There are five levels.</p>
-    <p>The child stands about 2.5 m from the camera, with 1 m of free floor on each side. The video stays on this computer.</p>
-    <button id="play-camera" disabled>Play with the camera</button>
-    <button id="play-keyboard" class="quiet" disabled>Play with the arrow keys</button>
-    <p id="error" role="alert"></p>
-    <p><a href="motion-test.html">Motion test</a></p>
+    <p>Your child steps, jumps, and ducks in front of the camera. The girl in the game does the same, to the beat of the music.</p>
+    <a class="button" href="play.html">Play now</a>
+    <p class="note">Free. No account. The video stays on your computer.</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>How to play</h2>
+    <ul class="moves">
+      <li class="left"><span aria-hidden="true">←</span>Left</li>
+      <li class="center"><span aria-hidden="true">●</span>Center</li>
+      <li class="right"><span aria-hidden="true">→</span>Right</li>
+      <li class="jump"><span aria-hidden="true">↑</span>Jump</li>
+      <li class="duck"><span aria-hidden="true">↓</span>Duck</li>
+    </ul>
+    <p>The game shows and says each move before the beat. Colors and pictures help children who cannot read. In some levels, three things hang above the road, and the player goes to the one that the voice names.</p>
+    <p>Nobody can lose. Each game takes about 90 seconds and ends with points, stars, and cheers. The moves are different each time.</p>
   </section>
 
-  <section id="pause" class="card" hidden>
-    <h1>Pause</h1>
-    <button id="continue">Continue</button>
-    <button class="quit quiet">Back to the start</button>
+  <section>
+    <h2>Five worlds</h2>
+    <p>To select a world, step to the left or right, then jump.</p>
+    <div class="worlds">
+      <figure><img src="images/jungle.jpg" alt="The girl runs on a bridge with crocodiles" width="1120" height="602" loading="lazy"><figcaption><b>Lava Jungle</b> Run across a river, through caves, and past a volcano.</figcaption></figure>
+      <figure><img src="images/mall.jpg" alt="The girl rides in a shopping cart below toy animals" width="1120" height="602" loading="lazy"><figcaption><b>Shopping Mall</b> Race in a shopping cart and pick the correct toy.</figcaption></figure>
+      <figure><img src="images/snow.jpg" alt="The girl rides a sleigh below northern lights" width="1120" height="602" loading="lazy"><figcaption><b>Snow Ride</b> Take a sleigh through an ice cave to the northern lights.</figcaption></figure>
+      <figure><img src="images/garden.jpg" alt="The girl rides a scooter below an apple, grapes, and a banana" width="1120" height="602" loading="lazy"><figcaption><b>Fruit Garden</b> Ride a scooter, pick fruit, and catch balloons.</figcaption></figure>
+      <figure><img src="images/egypt.jpg" alt="The girl rides a camel inside a pyramid with treasure" width="1120" height="602" loading="lazy"><figcaption><b>Ancient Egypt</b> Ride a camel and find the treasure in a pyramid.</figcaption></figure>
+    </div>
   </section>
 
-  <section id="end" class="card" hidden>
-    <h1>That was grape! 🍇</h1>
-    <div id="stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
-    <p id="final-score"></p>
-    <p id="final-hits"></p>
-    <p id="jump-hint">⬆️ Jump to choose a new level</p>
-    <button id="again">Play again</button>
-    <button id="levels" class="quiet">Levels</button>
+  <section>
+    <h2>Prepare the room</h2>
+    <ol>
+      <li>Use a laptop, or a computer with a camera. The game is tested in Chrome on a Mac.</li>
+      <li>Put the camera at the height of the child's chest.</li>
+      <li>The child stands about 2.5 m from the camera. Keep 1 m of floor free on each side.</li>
+      <li>Open the game, click <b>Play with the camera</b>, and allow the camera.</li>
+      <li>Leave the picture, so that the camera sees only the child.</li>
+    </ol>
+    <p class="caution"><b>Caution:</b> Children jump and move fast in this game. Remove toys, rugs that slide, and sharp furniture first. Stay near your child.</p>
+  </section>
+
+  <section id="tv">
+    <h2>Play on a TV</h2>
+    <p>The laptop runs the game and its camera sees the child. The TV only shows the picture. Put the laptop open, below or next to the TV, with the camera toward the child.</p>
+    <div class="ways">
+      <article>
+        <h3>HDMI cable <span class="tag">Best</span></h3>
+        <p>A cable has almost no delay, so the moves match the music.</p>
+        <ol>
+          <li>Connect the laptop to the TV. Some laptops need a USB-C adapter.</li>
+          <li>Select the correct HDMI input on the TV.</li>
+          <li>Keep the laptop open. A closed laptop has no camera.</li>
+          <li>Turn on the game mode of the TV, if it has one.</li>
+        </ol>
+      </article>
+      <article>
+        <h3>AirPlay from a Mac</h3>
+        <p>This works with an Apple TV, and with TVs that support AirPlay.</p>
+        <ol>
+          <li>Connect the Mac and the TV to the same Wi-Fi network.</li>
+          <li>On the Mac, open Control Center and click <b>Screen Mirroring</b>.</li>
+          <li>Select your TV. If the TV shows a code, type it on the Mac.</li>
+          <li>If the sound stays on the Mac, open <b>Sound</b> in Control Center and select the TV.</li>
+          <li>Press Control + Command + F in Chrome for the full screen.</li>
+        </ol>
+      </article>
+      <article>
+        <h3>Wireless from Windows</h3>
+        <p>This works with TVs that support Miracast.</p>
+        <ol>
+          <li>Connect the computer and the TV to the same Wi-Fi network.</li>
+          <li>Press Windows + K and select your TV.</li>
+          <li>Press F11 in the browser for the full screen.</li>
+        </ol>
+      </article>
+    </div>
+    <p><b>Do the moves feel late?</b> Wireless pictures arrive on the TV with a delay. Close other apps and move nearer to the Wi-Fi router. If this does not help, use an HDMI cable.</p>
+  </section>
+
+  <section>
+    <h2>Privacy</h2>
+    <p>The game looks at the camera picture inside your browser. It does not record, save, or send the video. There are no accounts, no cookies, no ads, and no visitor statistics. <a href="privacy.html">Read the privacy statement</a>.</p>
+    <a class="button" href="play.html">Play now</a>
   </section>
 </main>
-<script type="module" src="src/game.js" onerror="document.getElementById('error').textContent = 'The game did not load. Check the internet connection, then load the page again.'"></script>
+
+<footer><a href="privacy.html">Privacy</a> <a href="https://github.com/tadast/leap-worlds">Source code</a></footer>
 </body>
 </html>

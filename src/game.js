@@ -209,7 +209,7 @@ $('levels').onclick = () => { if (mode === 'end') run(openLevels); };
 // A click on a card also works, for adults.
 $('cards').append(...WORLDS.map((w) => {
   const card = document.createElement('button');
-  card.innerHTML = `<span>${w.icon}</span>${w.title}`;
+  card.append(Object.assign(document.createElement('span'), { textContent: w.icon }), w.title);
   card.onclick = () => { if (mode !== 'select' || !selector) return; if (w === world) run(chooseLevel); else highlight(w); };
   return card;
 }));

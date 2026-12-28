@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The browser blocks all code and all connections that are not in this list. Thus the video cannot go to other servers.
+     The pose worker gets the same rules, because camera.js starts it from a blob. The hash is for the import map below. -->
+<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/three@0.188.0/ https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/ 'sha256-fDgV5QnEYmPyJujBkN3tJRk9o16KGj0BL4ARmVlsTqw='; connect-src 'self' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/ https://storage.googleapis.com/mediapipe-models/pose_landmarker/; worker-src blob:; style-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leap Worlds: play</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/game.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+}, "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js": "sha384-9vh2m9jxTBz7Nzrn3F+w6G9U6cEKYWz38+lP7eUnwU1v/P+0IOKINWHo2k8Q4SnX",
+  "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js": "sha384-VLRUfTdVxHZhG/FAIK9aHlL1CRYMWaGD5M8ifi/oH8xU4OLsSkV+BmRK97htvynD",
+  "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/utils/BufferGeometryUtils.js": "sha384-65p+GPQcBt/f6G9qP+LWQ5IX0YnfcR8fYP/cmA/jfQZdLl4vyNHljgic0CpKDABy"
+} }
+</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="scene"></canvas>
+  <div id="game" hidden>
+    <header>
+      <span id="section"></span>
+      <span id="score-box">⭐ <span id="score">0</span></span>
+      <button id="pause-button" class="quiet">Pause</button>
+    </header>
+    <div id="track"><div id="progress"></div></div>
+
+    <div id="cue" hidden>
+      <div id="ring"></div>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46"/>
+        <path id="cue-arrow" d="M50 18 L79 49 H62 V80 H38 V49 H21 Z"/>
+        <path id="cue-balloon" d="M50 12 C70 12 78 28 76 43 C74 58 60 70 53 73 L57 80 H43 L47 73 C40 70 26 58 24 43 C22 28 30 12 50 12 Z M49 80 h2 v14 h-2 Z"/>
+        <g id="cue-dot"><circle class="dot" cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="12"/></g>
+      </svg>
+      <div id="cue-icon"></div>
+      <div id="cue-word"></div>
+    </div>
+    <div id="banner"><div id="banner-level"></div><div id="banner-name"></div></div>
+    <div id="feedback"></div>
+    <video id="video" playsinline muted></video>
+    <div id="lost" hidden>I cannot see you. Move back a little.</div>
+  </div>
+
+  <section id="select" hidden>
+    <div id="cards"></div>
+    <p id="select-help"><b>⬅️ ➡️</b> Step to a level <b>⬆️</b> Jump to choose</p>
+  </section>
+
+  <div id="message" hidden><div id="message-main"></div><div id="message-small"></div></div>
+
+  <section id="menu" class="card">
+    <h1>Leap Worlds</h1>
+    <p>Move with the music for 90 seconds. Step left and right, jump, and duck. There are five levels.</p>
+    <p>The child stands about 2.5 m from the camera, with 1 m of free floor on each side. The video stays on this computer.</p>
+    <button id="play-camera" disabled>Play with the camera</button>
+    <button id="play-keyboard" class="quiet" disabled>Play with the arrow keys</button>
+    <p id="error" role="alert"></p>
+    <p><a href="index.html">About the game</a> · <a href="privacy.html">Privacy</a> · <a href="motion-test.html">Motion test</a></p>
+  </section>
+
+  <section id="pause" class="card" hidden>
+    <h1>Pause</h1>
+    <button id="continue">Continue</button>
+    <button class="quit quiet">Back to the start</button>
+  </section>
+
+  <section id="end" class="card" hidden>
+    <h1>That was grape! 🍇</h1>
+    <div id="stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    <p id="final-score"></p>
+    <p id="final-hits"></p>
+    <p id="jump-hint">⬆️ Jump to choose a new level</p>
+    <button id="again">Play again</button>
+    <button id="levels" class="quiet">Levels</button>
+  </section>
+</main>
+<script src="src/load-check.js"></script>
+<script type="module" src="src/game.js" id="game-script"></script>
+</body>
+</html>
