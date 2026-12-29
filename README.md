@@ -30,6 +30,7 @@ node --test test/*.mjs
 - `src/soundtracks.js`: the music of each world, as data. `src/instruments.js` makes the sounds
 - `src/view3d/`: the 3D picture, with one file for each world in `worlds/`
 - `audio/voice/`: the recorded words
+- `video/explainer.mp4`: the video on the landing page. It shows the game at the time of the recording, so record it again after a large change
 
 If you change the import map in `play.html`, change its hash in the security policy too. `test/pages.test.mjs` checks it.
 

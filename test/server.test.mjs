@@ -15,7 +15,7 @@ test('the server gives only the files of the game', async (t) => {
   t.after(() => server.kill());
   await new Promise((r) => server.stdout.once('data', r));
 
-  for (const path of ['/', '/?x=1', '/index.html', '/play.html', '/privacy.html', '/motion-test.html', '/src/game.js', '/src/view3d/worlds/snow.js', '/audio/voice/jump.wav']) {
+  for (const path of ['/', '/?x=1', '/index.html', '/play.html', '/privacy.html', '/motion-test.html', '/src/game.js', '/src/view3d/worlds/snow.js', '/audio/voice/jump.wav', '/video/explainer.mp4']) {
     assert.equal((await get(path)).statusCode, 200, path);
   }
   for (const path of ['/.git/config', '/%2egit/config', '/src/%2e%2e/.git/config', '/src/../.git/config', '/..%2f..%2fetc/passwd', '/../../etc/passwd', '/server.mjs', '/test/game.test.mjs', '/.claude/launch.json', '/%00', '/%', '//evil.example/', '/src/']) {

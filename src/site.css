@@ -23,6 +23,7 @@ ol, ul { margin: 0 0 18px; padding-left: 1.3em; }
 
 main { width: min(1160px, 90vw); margin: 0 auto; }
 section { padding: 72px 0 0; }
+.film { display: block; width: 100%; height: auto; margin: 0 0 18px; border-radius: 22px; background: #0a1712; }
 .moves { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 0 0 26px; padding: 0; list-style: none; }
 .moves li { margin: 0; padding: 14px 6px 18px; border-radius: 22px; color: #14211b; text-align: center; font-size: clamp(17px, 2.2vw, 25px); font-weight: 900; }
 .moves span { display: block; font-size: clamp(38px, 6vw, 72px); line-height: 1.1; }
