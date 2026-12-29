@@ -1,6 +1,6 @@
 # Leap Worlds
 
-A browser game for active children. The camera sees steps to the left and right, jumps, and ducks. The video stays on the computer.
+A browser game for active children. The camera sees steps to the left and right, jumps, and ducks. No data about the child leaves the computer.
 
 Play: https://www.codeme.lt/leap-worlds/
 
