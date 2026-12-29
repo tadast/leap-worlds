@@ -72,10 +72,11 @@ export function createScene(canvas) {
     load,
     /** Shows a world with its ride. */
     show(world) {
-      explorer.ride(world.ride);
-      if (view?.world === world) return;
+      const next = load(world);
+      explorer.ride(world.ride, next.trip);
+      if (view === next) return;
       if (view) view.root.visible = false;
-      view = load(world);
+      view = next;
       view.root.visible = true;
       obstacles.clear();
       effects.clear();
@@ -96,12 +97,13 @@ export function createScene(canvas) {
       explorer.reset();
       distance = 0;
     },
-    celebrate: () => effects.celebrate(at.set(0, 0, -view.track.stage)),
+    celebrate: () => effects.celebrate(at.set(0, 0, -view.track.stage), view.world.shower),
     /** The judge gave a result for a move. */
     result(r) {
-      obstacles.resolve(r, distance, player);
+      const leap = obstacles.resolve(r, distance, player) || r.move.item;
       if (r.hit) {
-        explorer.hold(r.move.item ? 'jump' : r.move.type, r.move.item ? 0.4 : 0.35); // jumps to take the thing
+        if (r.move.item) explorer.collect();
+        explorer.hold(leap ? 'jump' : r.move.type, leap ? 0.4 : 0.35); // jumps to take the thing
         effects.burst(at.set(explorer.x, 1.6 + explorer.height, -distance - 1), colorOf(r.move), 34, 9);
       } else {
         effects.burst(at.set(explorer.x, 1, -distance - 1.5), 0xfff3d0, 10, 5);
@@ -119,9 +121,10 @@ export function createScene(canvas) {
 
       distance = view.track.distanceAt(t);
       shared.uTime.value = now;
+      shared.uDistance.value = distance;
       const phase = (t > 0 ? t : now) / BEAT;
       shared.uBeat.value = Math.exp(-(phase % 1) * 4);
-      explorer.update(dt, { t, now, player, mode, section, distance });
+      explorer.update(dt, { t, now, player, mode, section, distance, bucket: view.world.bucket?.includes(section) });
       obstacles.update(dt, { distance, now, t, explorerX: explorer.x, explorerHeight: explorer.height });
       effects.update(dt, -distance);
       sky.update({ view, t, distance, x: explorer.x, air: effects.air, front: Math.min(1, rig.angle / 2.7) });

@@ -11,4 +11,6 @@ export const CHARACTERS = [
   character('butterfly', 'A girl with black hair puffs and butterfly wings'),
   character('guitar', 'A boy with black hair and a guitar on his back'),
   character('fox', 'A fox with a blue scarf and a big tail'),
+  character('ghost', 'A small white ghost with a purple hat and orange boots'),
+  character('cupcake', 'A birthday cupcake that winks, with a big smile and a party hat'),
 ];

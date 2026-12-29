@@ -1,7 +1,7 @@
 import { createMoves, SONG_SECONDS, sectionAt } from './song.js';
 import { WORLDS } from './worlds.js';
 import { CHARACTERS } from './characters.js';
-import { wordOf } from './moves.js';
+import { isLane, wordOf } from './moves.js';
 import { createJudge } from './judge.js';
 import { createSelector } from './selector.js';
 import { loadVoices, renderSong, createPlayer } from './music.js';
@@ -181,7 +181,8 @@ function start(song) {
     view.feedback(result);
     const t = player.time();
     const speaking = moves.some((m) => t > m.cueAt - 0.1 && t < m.cueAt + player.length(wordOf(m)));
-    if (result.hit) player.hit(speaking); else player.miss(speaking);
+    const { type, section } = result.move;
+    if (result.hit) player.hit(speaking, world.sounds?.[section]?.[isLane(type) ? 'lane' : type]); else player.miss(speaking);
   });
   player.start(song);
   mode = 'play';

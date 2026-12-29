@@ -4,6 +4,7 @@ import { BEAT } from '../song.js';
 import { LANE_X } from './track.js';
 import { damp, flat, merge } from './kit.js';
 import { RIDES } from './rides.js';
+import { createBucket } from './bucket.js';
 import * as kitty from './characters/kitty.js';
 import * as dino from './characters/dino.js';
 import * as cape from './characters/cape.js';
@@ -12,11 +13,14 @@ import * as pirate from './characters/pirate.js';
 import * as butterfly from './characters/butterfly.js';
 import * as guitar from './characters/guitar.js';
 import * as fox from './characters/fox.js';
+import * as ghost from './characters/ghost.js';
+import * as cupcake from './characters/cupcake.js';
 
 const JUMP_HEIGHT = 2.1;
 const JUMP_SECONDS = 0.62;
+const GET_ON = 3, GET_OFF = 12; // distances: the jump before a trip, and the end of the trip before the next part
 
-const FIGURES = { kitty, dino, cape, alien, pirate, butterfly, guitar, fox };
+const FIGURES = { kitty, dino, cape, alien, pirate, butterfly, guitar, fox, ghost, cupcake };
 
 /** Builds the body of a character from its parts. The file `characters/common.js` explains the parts. */
 function createFigure({ torso, head, arm, leg, sway }, material) {
@@ -54,11 +58,25 @@ export function createExplorer() {
   let figure = null;
   const rides = {};
   let ride = null, vehicle = null, park = 0;
+  let trip = null, stop = 0, seat = 1; // `stop` is 0 before the trip, 1 on the trip, and 2 after it
+  const bucket = createBucket();
+  let candy = 0;
   let x = 0, crouch = 0, spin = 0, jumpFrom = null, jumpTo = 0, duckUntil = 0, lastAction = 'none', clock = 0, height = 0;
 
   function jump(until = 0) {
     if (jumpFrom === null) jumpFrom = clock;
     jumpTo = Math.max(jumpTo, clock + (jumpFrom === clock ? JUMP_SECONDS : 0), until);
+  }
+
+  /** The ride of a trip waits on the road. The explorer jumps on it, and later jumps off. */
+  function travel(distance, playing) {
+    const [from, end] = trip.range, to = end - GET_OFF;
+    const next = distance < from - GET_ON ? 0 : distance < to ? 1 : 2;
+    if (playing && next === stop + 1) jump();
+    stop = next;
+    ride = distance >= from && distance < to ? RIDES[trip.ride] : null;
+    vehicle.visible = distance > from - 80 && distance < to + 14;
+    return { ahead: from - distance, after: (distance - to) / 10, up: THREE.MathUtils.clamp((distance - from - GET_ON) / GET_ON, 0, 1) };
   }
 
   return {
@@ -70,23 +88,30 @@ export function createExplorer() {
       if (figure) body.remove(figure.root);
       figure = figures[id] ??= createFigure(FIGURES[id].create(), material);
       body.add(figure.root);
+      figure.arms[0].add(bucket);
     },
-    /** Selects the ride: 'run' or a name from rides.js. */
-    ride(name) {
+    /** Selects the ride: 'run' or a name from rides.js. A trip has its own ride for a part of the road. */
+    ride(name, newTrip = null) {
       if (vehicle) root.remove(vehicle);
+      trip = newTrip;
       ride = RIDES[name];
-      vehicle = ride && (rides[name] ??= ride.create());
-      if (vehicle) root.add(vehicle);
+      const shown = trip?.ride ?? name;
+      vehicle = RIDES[shown] && (rides[shown] ??= RIDES[shown].create());
+      if (vehicle) { root.add(vehicle); vehicle.visible = !trip; }
       park = 0;
     },
-    reset() { park = 0; x = 0; crouch = 0; spin = 0; jumpFrom = null; jumpTo = 0; duckUntil = 0; lastAction = 'none'; },
+    /** Puts one more piece of candy into the bucket. */
+    collect() { bucket.userData.fill(++candy); },
+    reset() { bucket.userData.fill(candy = 0); stop = 0; seat = 1; park = 0; x = 0; crouch = 0; spin = 0; jumpFrom = null; jumpTo = 0; duckUntil = 0; lastAction = 'none'; },
     /** Keeps the jump or the duck until the obstacle is behind the explorer. */
     hold(type, seconds) {
       if (type === 'jump') jump(clock + seconds);
       if (type === 'duck') duckUntil = clock + seconds;
     },
-    update(dt, { t, now, player, mode, section, distance }) {
+    update(dt, { t, now, player, mode, section, distance, bucket: carries = false }) {
       clock += dt;
+      const way = trip && travel(distance, mode === 'play');
+      if (trip) seat = damp(seat, ride ? 1 : 0, 12, dt);
       const lane = mode === 'select' || mode === 'end' || section === 'finale' && t > 82 ? 'center' : player.lane;
       const target = LANE_X[lane] ?? 0;
       const before = x;
@@ -125,7 +150,7 @@ export function createExplorer() {
       }
       // The explorer sits or stands on the ride. For the dance, the explorer gets off.
       park = damp(park, ride && dancing && t > 82.5 ? 1 : 0, 3, dt);
-      const lift = ride ? ride.lift * (1 - park) : 0;
+      const lift = trip ? RIDES[trip.ride].lift * seat : ride ? ride.lift * (1 - park) : 0;
       if (ride && park < 0.5) {
         const moves = running && section !== 'intro';
         up *= 0.35;
@@ -138,6 +163,9 @@ export function createExplorer() {
 
       const { arms, legs, head, torso, sway } = figure;
       arms.forEach((a, i) => a.rotation.set(armX[i], 0, armZ[i]));
+      bucket.visible = carries;
+      bucket.position.set(-0.1, -0.6, 0);
+      bucket.quaternion.copy(arms[0].quaternion).invert(); // the bucket always hangs down
       legs.forEach((l, i) => { l.rotation.x = legX[i] * (1 - crouch * 0.4); });
       body.position.y = height + lift + up * (1 - crouch);
       body.scale.set(1 + crouch * 0.14, 1 - crouch * 0.42, 1 + crouch * 0.14);
@@ -151,8 +179,13 @@ export function createExplorer() {
       spin = damp(spin, dancing && t > 83 ? 1 : 0, 3, dt);
       root.position.set(x, 0, -distance);
       root.rotation.set(0, spin * Math.sin(beat * Math.PI / 4) * 0.5, -lean);
-      if (vehicle) {
-        vehicle.position.set(park * 2.3, height, park * 0.6);
+      if (way && !ride) { // the train waits, or it flies away
+        const u = Math.max(0, way.after);
+        vehicle.position.set(-6 * u, 9 * u * u, -Math.max(0, way.ahead) - 2 * u);
+        vehicle.rotation.set(0.5 * u, 0, 0.4 * u);
+        vehicle.userData.roll(distance);
+      } else if (vehicle) {
+        vehicle.position.set(park * 2.3, height * (way?.up ?? 1), park * 0.6);
         vehicle.rotation.set(height * 0.07, -lean * 1.1 * (1 - park) + park * 0.7, 0); // the ride turns into the lane
         vehicle.userData.roll(distance);
         root.rotation.y -= lean * 0.5;

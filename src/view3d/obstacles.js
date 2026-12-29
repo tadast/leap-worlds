@@ -50,7 +50,7 @@ export function createObstacles(effects) {
   function build(move) {
     const group = new THREE.Group();
     root.add(group);
-    const item = { move, hit: move.hitAt * speed, group, blockers: [], gems: [], picks: null, held: null, pops: [], result: null, age: 0 };
+    const item = { move, hit: move.hitAt * speed, group, blockers: [], gems: [], picks: null, held: null, pops: [], target: null, result: null, age: 0 };
     if (move.item) {
       item.picks = pickGate(move, group);
       return item;
@@ -59,6 +59,7 @@ export function createObstacles(effects) {
       for (const lane of LANES) {
         if (lane === move.type) continue;
         const b = blockers.lane(move.section);
+        if (!b) continue;
         b.position.x = LANE_X[lane];
         b.userData.lane = lane;
         item.blockers.push(b);
@@ -66,8 +67,12 @@ export function createObstacles(effects) {
     } else {
       item.blockers.push(blockers[move.type](move.section));
     }
+    // A world can add a target: a thing that the player hits, or a wall with a free way. The other obstacles are then optional.
+    item.target = blockers.target?.(move) ?? null;
+    if (item.target) group.add(item.target);
+    item.blockers = item.blockers.filter(Boolean);
     item.blockers.forEach((b) => { b.userData.home = b.position.clone(); });
-    group.add(...item.blockers);
+    if (item.blockers.length) group.add(...item.blockers);
     item.gems = [-5, -2.5, 0, 2.5, 5].map((d) => {
       const gem = new THREE.Mesh(gemGeometry, gemMaterials[move.type]);
       gem.userData = { distance: item.hit + d, y: (gemPath[move.type] ?? (() => 1.1))(d) };
@@ -80,7 +85,6 @@ export function createObstacles(effects) {
 
   /** The correct thing flies to the explorer. The gate goes up, so that it does not touch the camera. */
   function updatePick(item, dt, { now, t, beat, explorerX, explorerHeight }) {
-    if (item.result) item.age += dt;
     const { age } = item;
     item.group.position.y = item.result && !item.result.hit ? Math.max(0, age - 0.25) ** 2 * 26 : age ** 2 * 26;
     const far = Math.max(0, item.hit - item.distance);
@@ -126,19 +130,27 @@ export function createObstacles(effects) {
       items = moves.map(build);
     },
     clear() { root.clear(); items = []; },
-    /** The judge gave a result. After a miss, the obstacle jumps out of the way. */
+    /** The judge gave a result. After a miss, the obstacle jumps out of the way. Gives true if the explorer must jump to the target. */
     resolve(result, distance, player) {
       const item = items.find((i) => i.move === result.move);
       item.held = obstacleDistance(item.hit, distance, null);
       item.result = result;
-      if (result.hit) return;
+      const { bursts = [], leap = false } = item.target?.userData ?? {};
+      if (result.hit) {
+        for (const { x, y, color } of bursts) effects.burst(new THREE.Vector3(x, y, -item.held), color, 12, 6);
+        return leap;
+      }
       item.pops = item.blockers
         .filter((b) => !b.userData.lane || b.userData.lane === player.lane)
         .map((b) => ({ b, age: 0, side: (b.position.x || (Math.random() < 0.5 ? -1 : 1)) > 0 ? 1 : -1 }));
+      return false;
     },
     update(dt, { distance, now, t, explorerX, explorerHeight }) {
       const beat = Math.exp(-(((Math.max(0, t) / BEAT) % 1)) * 4);
       for (const item of items) {
+        if (item.result) item.age += dt;
+        // The player must see the end of a target, so it stays in front of the explorer for a short time.
+        if (item.result && item.age < (item.target?.userData.stay ?? 0)) item.held = obstacleDistance(item.held, distance, null);
         const d = obstacleDistance(item.hit, distance, item.held);
         const near = d - distance < VISIBLE_AHEAD && d - distance > -14;
         item.group.visible = near;
@@ -147,7 +159,8 @@ export function createObstacles(effects) {
           item.distance = d;
           item.explorer = distance;
           if (item.picks) updatePick(item, dt, { now, t, beat, explorerX, explorerHeight });
-          for (const b of item.blockers) b.userData.dance(beat, now);
+          for (const b of item.blockers) b.userData.dance(beat, now, d - distance);
+          item.target?.userData.dance(beat, now, item.age, item.result?.hit);
           for (const p of item.pops) {
             p.age += dt;
             p.b.position.set(p.b.userData.home.x + p.side * 9 * p.age, 9 * p.age - 11 * p.age ** 2 + 0.2, -10 * p.age);

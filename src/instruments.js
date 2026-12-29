@@ -68,6 +68,7 @@ const STRINGS = {
   banjo: { ring: 0.55, damp: 0.12, smooth: 0 },
   oud: { ring: 1.1, damp: 0.3, smooth: 1 },
   pizzicato: { ring: 0.3, damp: 0.4, smooth: 4 },
+  harpsichord: { ring: 0.8, damp: 0.08, smooth: 0 },
   upright: { ring: 0.8, damp: 0.5, smooth: 6 },
 };
 const plucked = new Map(); // the same note always uses the same buffer, so the render is fast
@@ -184,6 +185,41 @@ export const INSTRUMENTS = {
     tone(c, o, t, { type: 'sawtooth', from: freq(midi - 0.4), to: freq(midi), glide: 0.05, level: 0.2 * v, decay: 0.3, attack: 0.02, cutoff: 1900, pan });
     tone(c, o, t, { type: 'square', from: freq(midi), level: 0.05 * v, decay: 0.26, attack: 0.02, cutoff: 2600, pan });
   },
+  // Halloween
+  theremin(c, o, t, midi, { v = 1, length = 0.25, pan } = {}) { // the note slides up, and it always trembles
+    const hold = Math.max(0, length - 0.2);
+    tone(c, o, t, { from: freq(midi - 2.5), to: freq(midi), glide: 0.14, level: 0.1 * v, attack: 0.06, hold, decay: 0.25, vibrato: 45, pan });
+    tone(c, o, t, { type: 'triangle', from: freq(midi + 9.5), to: freq(midi + 12), glide: 0.14, level: 0.02 * v, attack: 0.06, hold, decay: 0.2, vibrato: 45, pan });
+  },
+  bones(c, o, t, midi, { v = 1, pan } = {}) {
+    tone(c, o, t, { type: 'triangle', from: freq(midi), level: 0.27 * v, decay: 0.16, pan });
+    tone(c, o, t, { from: freq(midi) * 3, level: 0.11 * v, decay: 0.07, pan });
+    tone(c, o, t, { from: freq(midi) * 6.8, level: 0.05 * v, decay: 0.03, pan });
+  },
+  harpsichord(c, o, t, midi, { v = 1, pan } = {}) {
+    pluck(c, o, t, 'harpsichord', midi, 0.26 * v, pan);
+    pluck(c, o, t + 0.006, 'harpsichord', midi + 12, 0.1 * v, pan);
+  },
+  pipeorgan(c, o, t, midi, { v = 1, length = 0.25, pan } = {}) {
+    const hold = Math.max(0, length - 0.13);
+    for (const [part, level] of [[0.5, 0.05], [1, 0.1], [2, 0.06], [3, 0.03], [4, 0.025]]) tone(c, o, t, { type: part === 1 ? 'triangle' : 'sine', from: freq(midi) * part, level: level * v, attack: 0.015, hold, decay: 0.14, pan });
+  },
+  // Birthday
+  musicbox(c, o, t, midi, { v = 1, pan } = {}) {
+    tone(c, o, t, { from: freq(midi + 12), level: 0.17 * v, decay: 0.7, pan });
+    tone(c, o, t, { type: 'triangle', from: freq(midi), level: 0.09 * v, decay: 0.3, pan });
+    tone(c, o, t, { from: freq(midi + 12) * 5.2, level: 0.025 * v, decay: 0.06, pan });
+  },
+  accordion(c, o, t, midi, { v = 1, length = 0.25, pan } = {}) { // two reeds that are not in tune with each other
+    const hold = Math.max(0, length - 0.16);
+    for (const cents of [-0.09, 0.09]) tone(c, o, t, { type: 'sawtooth', from: freq(midi + cents), level: 0.075 * v, attack: 0.03, hold, decay: 0.12, cutoff: 2800, pan });
+    tone(c, o, t, { type: 'square', from: freq(midi - 12), level: 0.03 * v, attack: 0.03, hold, decay: 0.12, cutoff: 1500, pan });
+  },
+  kazoo(c, o, t, midi, { v = 1, length = 0.25, pan } = {}) {
+    const hold = Math.max(0, length - 0.14);
+    tone(c, o, t, { type: 'sawtooth', from: freq(midi - 1), to: freq(midi), glide: 0.05, level: 0.13 * v, attack: 0.02, hold, decay: 0.1, cutoff: 2600, vibrato: 30, pan });
+    tone(c, o, t, { type: 'square', from: freq(midi - 1), to: freq(midi), glide: 0.05, level: 0.05 * v, attack: 0.02, hold, decay: 0.1, cutoff: 4200, vibrato: 30, pan });
+  },
   // Long, soft sounds for the harmony
   strings(c, o, t, midi, { v = 1, length = 1, pan } = {}) {
     tone(c, o, t, { type: 'sawtooth', from: freq(midi), level: 0.055 * v, decay: length, attack: 0.03, cutoff: 1100, pan });
@@ -230,6 +266,9 @@ export const DRUMS = {
     tone(c, o, t, { type: 'triangle', from: 620, to: 480, glide: 0.02, level: 0.14 * v, decay: 0.06, pan: 0.2 });
     hiss(c, o, t, { filter: 'bandpass', frequency: 3800, level: 0.24 * v, decay: 0.05, pan: 0.2 });
   },
+  // A clock in an old house, and loose bones.
+  tock: (c, o, t, v = 1) => tone(c, o, t, { type: 'triangle', from: v < 0.8 ? 780 : 1040, level: 0.22 * v, decay: 0.05, pan: -0.2 }),
+  rattle: (c, o, t, v = 1) => [0, 0.018, 0.041].forEach((d, i) => tone(c, o, t + d, { type: 'triangle', from: [1900, 2500, 2150][i], level: 0.1 * v, decay: 0.03, pan: 0.35 })),
   zill: (c, o, t, v = 1) => [6100, 8700].forEach((f) => tone(c, o, t, { type: 'square', from: f, level: 0.018 * v, decay: 0.2, pan: -0.4 })),
 };
 
@@ -240,6 +279,10 @@ const anySide = () => Math.random() * 1.2 - 0.6;
 export const BEDS = {
   wind: (c, o, t) => hiss(c, o, t, { filter: 'bandpass', frequency: near(650, 0.3), level: 0.16, attack: 0.9, decay: 1.8, pan: anySide() }),
   water: (c, o, t) => hiss(c, o, t, { filter: 'bandpass', frequency: near(1100, 0.2), level: 0.1, attack: 0.7, decay: 1.8 }),
+  ooh(c, o, t) { // a small ghost sings
+    const [from, pan] = [near(520, 0.12), anySide()];
+    tone(c, o, t, { from, to: from * 1.5, glide: 0.7, level: 0.035, attack: 0.3, hold: 0.3, decay: 0.9, vibrato: 35, pan });
+  },
   rumble: (c, o, t) => hiss(c, o, t, { filter: 'lowpass', frequency: 120, level: 0.4, attack: 0.5, decay: 1.8 }),
 };
 
@@ -251,5 +294,22 @@ export const CALLS = {
     hiss(c, o, t, { filter: 'bandpass', frequency: 2500, level: 0.2, decay: 0.05, pan: 0.6 });
     [2637, 3520].forEach((f) => tone(c, o, t + 0.1, { from: f, level: 0.06, decay: 0.35, pan: 0.6 }));
   },
+  bat: (c, o, t) => [0, 0.07, 0.2, 0.26].forEach((d) => tone(c, o, t + d, { from: near(4300, 0.1), to: 5600, glide: 0.04, level: 0.03, decay: 0.045, pan: -0.6 })),
+  toot: (c, o, t) => [0, 0.2].forEach((d, i) => [1480, 1760, 2093].forEach((f) => tone(c, o, t + d, { type: 'triangle', from: f * 0.96, to: f, glide: 0.05, level: 0.028, attack: 0.02, hold: i ? 0.12 : 0.02, decay: 0.12, vibrato: 25, pan: 0.4 }))),
+  blower: (c, o, t) => [2100, 2640].forEach((f) => tone(c, o, t, { type: 'sawtooth', from: f, to: f * 1.18, glide: 0.22, level: 0.02, attack: 0.02, hold: 0.12, decay: 0.12, vibrato: 60, pan: 0.6 })), // a paper horn
   icicle: (c, o, t) => [0, 0.08, 0.2].forEach((d) => tone(c, o, t + d, { from: near(4600, 0.25), level: 0.03, decay: 0.25, pan: anySide() })),
+};
+
+/** The sounds of a target: balloons, candles, and a piñata full of candy. */
+export const HITS = {
+  pop: (c, o, t) => [0, 0.05, 0.1].forEach((d, i) => {
+    hiss(c, o, t + d, { filter: 'highpass', frequency: 1400, level: 0.5, decay: 0.05, pan: (i - 1) * 0.5 });
+    tone(c, o, t + d, { from: 620 - i * 70, to: 140, glide: 0.04, level: 0.4, decay: 0.07 });
+  }),
+  blow: (c, o, t) => hiss(c, o, t, { filter: 'bandpass', frequency: 1500, level: 0.6, attack: 0.07, decay: 0.38 }),
+  smash(c, o, t) {
+    tone(c, o, t, { type: 'triangle', from: 260, to: 90, glide: 0.05, level: 0.5, decay: 0.14 });
+    hiss(c, o, t, { filter: 'bandpass', frequency: 1900, level: 0.5, decay: 0.12 });
+    for (let i = 0; i < 7; i++) tone(c, o, t + 0.12 + i * 0.045, { type: 'triangle', from: near(2300, 0.3), level: 0.07, decay: 0.04, pan: anySide() }); // the candy falls
+  },
 };

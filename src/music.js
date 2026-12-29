@@ -4,7 +4,7 @@ import { BAR, BEAT, FINALE, SONG_BARS, SONG_SECONDS, sectionAt } from './song.js
 import { ITEMS, wordOf } from './moves.js';
 import { WORLDS } from './worlds.js';
 import { CHORDS, SOUNDTRACKS } from './soundtracks.js';
-import { BEDS, CALLS, DRUMS, INSTRUMENTS, block, clap, crash, freq, tone } from './instruments.js';
+import { BEDS, CALLS, DRUMS, HITS, INSTRUMENTS, block, clap, crash, freq, tone } from './instruments.js';
 
 const VOICE_LEVEL = 1;
 const TAIL = 3; // seconds after the last bar, for the end of the last sounds
@@ -211,12 +211,12 @@ export function createPlayer(ctx, voices) {
       effects.gain.value = 0.9;
       tone(ctx, effects, ctx.currentTime, { type: 'triangle', from: 520, to: 780, glide: 0.06, level: 0.3, decay: 0.14 });
     },
-    /** `quiet` keeps the sound below a word that the voice speaks at the same time. */
-    hit(quiet) {
+    /** `quiet` keeps the sound below a word that the voice speaks at the same time. `target` is a name from HITS. */
+    hit(quiet, target) {
       const t = ctx.currentTime;
       effects.gain.value = quiet ? 0.25 : 0.9;
       [84, 88, 91, 96].forEach((m, i) => tone(ctx, effects, t + i * 0.055, { type: 'triangle', from: freq(m), level: 0.32, decay: 0.3 }));
-      clap(ctx, effects, t, 1.2);
+      if (target) HITS[target](ctx, effects, t); else clap(ctx, effects, t, 1.2);
       if (!quiet) sample(`yay${1 + Math.floor(Math.random() * 3)}`, t + 0.05, 0.55);
     },
     miss(quiet) {

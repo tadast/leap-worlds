@@ -19,6 +19,10 @@ export const ITEMS = {
   frog: item('animal', '🐸', 0x58c04a), pig: item('animal', '🐷', 0xff9dba), bear: item('animal', '🐻', 0x8a5a34),
   star: item('treasure', '⭐', 0xffc62e), heart: item('treasure', '❤️', 0xf02846), moon: item('treasure', '🌙', 0xffe27a),
   key: item('treasure', '🔑', 0xffb81f), crown: item('treasure', '👑', 0xffc62e), diamond: item('treasure', '💎', 0x3cc8ff),
+  candy: item('candy', '🍬', 0xff4fa3), lollipop: item('candy', '🍭', 0xff5a4f), cookie: item('candy', '🍪', 0xd9a066),
+  cupcake: item('candy', '🧁', 0xff9fd0), donut: item('candy', '🍩', 0xa06bff), chocolate: item('candy', '🍫', 0x7a4526),
+  present: item('party', '🎁', 0xf0384f), cake: item('party', '🎂', 0xff8fc0), candle: item('party', '🕯️', 0xffc93c),
+  drum: item('party', '🥁', 0x2f9bff), trumpet: item('party', '🎺', 0xffb81f), balloon: item('party', '🎈', 0xa06bff),
 };
 /** The word that the voice says for a move. */
 export const wordOf = (move) => move.item ?? move.type;

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** All materials share these values. */
-export const shared = { uTime: { value: 0 }, uBeat: { value: 0 } };
+export const shared = { uTime: { value: 0 }, uBeat: { value: 0 }, uDistance: { value: 0 } };
 
 export function random(seed) {
   let s = seed;
@@ -59,6 +59,45 @@ export function dancing(amount, options) {
   m.customProgramCacheKey = () => 'dancing';
   return m;
 }
+
+/** Changes the place of each point of a shape in the shader. `phase` is different for each copy of the shape. */
+function moving(key, uniforms, code, options) {
+  const m = flat(options);
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nuniform float uTime, uBeat, uDistance; ${uniforms.uHide ? 'uniform vec3 uHide;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 place = instanceMatrix[3].xyz;
+        #else
+          vec3 place = modelMatrix[3].xyz * vec3(1.0, 1.0, 0.0);
+        #endif
+        float phase = fract(sin(dot(place, vec3(12.9, 78.2, 37.7))) * 437.5) * 6.28;
+        ${code}`);
+  };
+  m.customProgramCacheKey = () => key;
+  return m;
+}
+
+/** A material for shapes with wings. The points far from the middle go up and down. */
+export const flying = (options) => moving('flying', shared, `
+  transformed.y += max(0.0, abs(transformed.x) - 0.3) * sin(uTime * 11.0 + phase) * 0.75;
+  transformed.xy += vec2(sin(uTime * 0.9 + phase), sin(uTime * 2.1 + phase * 2.0)) * 0.3;`, options);
+
+/**
+ * A material for shapes that come out of a hiding place. `hide` is the way to the hiding place.
+ * They come out slowly and far in front of the explorer, so nothing appears suddenly.
+ * They hide again beside the explorer, so nothing is large in front of the camera.
+ */
+export const peeking = (hide, options) => moving('peeking', { ...shared, uHide: { value: new THREE.Vector3(...hide) } }, `
+  float ahead = -place.z - uDistance;
+  float shown = 1.0 - smoothstep(24.0 + phase * 1.6, 36.0 + phase * 1.6, ahead);
+  shown *= 1.0 - (1.0 - smoothstep(-3.5, 1.5, ahead)) * smoothstep(-30.0, -14.0, ahead);
+  transformed *= shown * (1.0 + 0.2 * sin(shown * 3.14));
+  transformed += uHide * (1.0 - shown);
+  transformed.x += sin(uTime * 2.2 + phase + transformed.y * 1.4) * 0.12;
+  transformed.y += sin(uTime * 2.8 + phase) * 0.1 + uBeat * 0.08;`, options);
 
 const CHUNK = 40;
 

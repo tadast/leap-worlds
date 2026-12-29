@@ -16,6 +16,7 @@ export const CHORDS = {
   C: [48, 52, 55], Db: [49, 53, 56], F: [41, 45, 48], G: [43, 47, 50],
   Em: [40, 43, 47], Fm: [41, 44, 48], Am: [45, 48, 52], Bbm: [46, 49, 53], Dm: [50, 53, 57],
   Cmaj7: [48, 52, 55, 59], Dm7: [50, 53, 57, 60], Em7: [40, 43, 47, 50], Fmaj7: [41, 45, 48, 52], G7: [43, 47, 50, 53], Am7: [45, 48, 52, 55],
+  B7: [47, 51, 54, 57], Adim: [45, 48, 51, 54], // the dark chords for Halloween
   C5: [48, 55, 60], // no third: an open sound for the desert
 };
 
@@ -313,6 +314,130 @@ export const SOUNDTRACKS = {
         comp: ['oud', '0.000.110.002.11', 0.4],
         pad: ['drone', 0.7],
         drums: { kick: FOUR, clap: BACK, dum: 'x.......x.x.....', tek: '..x...xo..x...xo', zill: OFF, shaker: SIXTEENTHS },
+      },
+    },
+  },
+
+  // Halloween: a theremin, bones, a harpsichord, and a large organ. The scale is E minor with a high seventh step (D sharp).
+  // The mood is spooky, but there is no sudden loud sound.
+  halloween: {
+    key: 0,
+    fill: ['tock', 'rattle'],
+    parts: {
+      intro: {
+        chords: ['Em', 'C', 'Am', 'B7'], lead: 'theremin', echo: 0.4,
+        tune: [[76, 0, 0, 0, 83, 0, 79, 0], [84, 0, 0, 0, 79, 0, 0, 0], [81, 0, 0, 0, 76, 0, 72, 0], [75, 0, 0, 78, 75, 0, 0, 0]],
+        bass: ['pizzicato', 'r...5...'],
+        pad: ['choir', 0.5],
+        drums: { kick: HALF, tock: 'x...o...x...o...', rattle: '......o.......oo' },
+        bed: 'wind', call: 'bat',
+      },
+      // Steps on the tips of the toes.
+      village: {
+        chords: ['Em', 'Em', 'Am', 'Em', 'C', 'Am', 'B7', 'Em'], lead: 'bones', echo: 0.2,
+        tune: [
+          [76, 0, 71, 0, 76, 0, 79, 0], [83, 0, 79, 78, 76, 0, 0, 0], [81, 0, 76, 0, 72, 0, 76, 0], [79, 0, 78, 76, 71, 0, 0, 0],
+          [84, 0, 79, 0, 76, 0, 79, 0], [81, 0, 0, 79, 76, 0, 72, 0], [75, 0, 78, 0, 83, 81, 78, 0], [76, 0, 75, 0, 76, 0, 0, 0],
+        ],
+        bass: ['pizzicato', 'r...5...'],
+        comp: ['harpsichord', '..*...*...*...*.', 0.45],
+        drums: { kick: HALF, brush: BACK, tock: 'o...o...o...o...', rattle: '..o...o...o..xo.' },
+        bed: 'wind', call: 'bat',
+      },
+      // The brush plays the sound of the wheels.
+      train: {
+        chords: ['Em', 'C', 'Am', 'B7', 'Em', 'G', 'Adim', 'B7'], lead: 'harpsichord',
+        tune: [
+          [76, 79, 83, 79, 76, 79, 83, 79], [76, 79, 84, 79, 76, 79, 84, 79], [76, 81, 84, 81, 76, 81, 84, 81], [83, 0, 81, 78, 75, 0, 78, 0],
+          [88, 0, 83, 79, 76, 79, 83, 0], [86, 0, 83, 79, 74, 79, 83, 0], [87, 0, 84, 81, 78, 81, 84, 0], [83, 81, 78, 81, 75, 0, 71, 0],
+        ],
+        bass: ['upright', 'r5r5r5r5'],
+        comp: ['pizzicato', '..*...*...*...*.', 0.6],
+        pad: ['choir', 0.5],
+        drums: { kick: FOUR, snare: '..o...o...o...oo', brush: 'x.xox.xox.xox.xo', rattle: BACK },
+        call: 'toot',
+      },
+      house: {
+        chords: ['Em', 'C', 'Am', 'B7', 'Em', 'G', 'Adim', 'B7'], lead: 'pipeorgan', echo: 0.25,
+        tune: [
+          [88, 86, 88, 0, 83, 0, 79, 0], [84, 83, 84, 0, 79, 0, 76, 0], [81, 79, 81, 0, 76, 0, 72, 0], [78, 0, 81, 0, 83, 0, 87, 0],
+          [88, 0, 83, 0, 79, 81, 83, 0], [86, 0, 83, 0, 79, 81, 83, 0], [81, 0, 84, 0, 87, 0, 84, 0], [83, 81, 78, 0, 75, 0, 78, 0],
+        ],
+        bass: ['softbass', 'r..rr.5.'],
+        comp: ['harpsichord', '0.1.2.3.2.1.2.1.', 0.45],
+        pad: ['choir', 0.9],
+        drums: { kick: FOUR, clap: BACK, tock: 'x...o...x...o...', rattle: '..x...x...x..xxo', shaker: SIXTEENTHS },
+        bed: 'ooh',
+      },
+      finale: {
+        chords: ['Em', 'C', 'Am', 'G'], lead: 'bones',
+        tune: [[88, 0, 83, 83, 88, 0, 83, 0], [84, 0, 79, 79, 84, 0, 88, 0], [81, 0, 84, 84, 88, 0, 84, 0], [83, 0, 79, 79, 86, 0, 83, 0]],
+        bass: ['upright', 'r.5.r.5o'],
+        comp: ['harpsichord', '0.1.2.3.2.1.2.1.', 0.55],
+        pad: ['choir', 0.8],
+        drums: { kick: FOUR, clap: BACK, rattle: '..x...x...x..xxo', shaker: SIXTEENTHS },
+        call: 'bat',
+      },
+    },
+  },
+
+  // Birthday Party: a music box, an accordion, and a kazoo. The tune of the town is "Happy Birthday to You", which is in the public domain.
+  // The original has three beats in a bar, so here some notes are longer. The introduction has its first half, and the dance has its end.
+  birthday: {
+    key: 5,
+    fill: ['snare', 'clap'],
+    parts: {
+      intro: {
+        chords: ['C', 'G', 'G', 'C'], lead: 'musicbox', echo: 0.2,
+        tune: [[67, 67, 69, 0, 67, 0, 72, 0], [71, 0, 0, 0, 0, 0, 0, 0], [67, 67, 69, 0, 67, 0, 74, 0], [72, 0, 0, 0, 0, 0, 0, 0]],
+        bass: ['upright', 'r...5...'],
+        comp: ['ukulele', '*...*.*.*...*.*.', 0.7],
+        pad: ['strings', 0.9],
+        drums: { kick: HALF, brush: BACK, shaker: OFF },
+        call: 'blower',
+      },
+      town: {
+        chords: ['C', 'G', 'G', 'C', 'C', 'F', 'F', 'C'], lead: 'accordion',
+        tune: [
+          [67, 67, 69, 0, 67, 0, 72, 0], [71, 0, 0, 0, 74, 0, 71, 0], [67, 67, 69, 0, 67, 0, 74, 0], [72, 0, 0, 0, 76, 0, 72, 0],
+          [67, 67, 79, 0, 76, 0, 72, 0], [72, 0, 69, 0, 72, 0, 0, 0], [77, 77, 76, 0, 72, 0, 74, 0], [72, 0, 0, 0, 79, 0, 0, 0],
+        ],
+        bass: ['upright', 'r...5...'],
+        comp: ['ukulele', '..*...*...*...*.', 0.6],
+        drums: { kick: HALF, clap: BACK, shaker: EIGHTHS },
+        call: 'blower',
+      },
+      // The sound is soft and sweet inside the cake.
+      cake: {
+        chords: ['Am', 'F', 'C', 'G', 'F', 'G', 'Em', 'Am'], lead: 'musicbox', echo: 0.45,
+        tune: [
+          [81, 0, 76, 0, 72, 0, 76, 0], [77, 0, 0, 81, 0, 0, 77, 0], [79, 0, 76, 0, 72, 0, 76, 0], [74, 0, 0, 79, 0, 0, 0, 0],
+          [81, 0, 77, 0, 84, 0, 81, 0], [83, 0, 0, 79, 0, 0, 74, 0], [79, 0, 76, 0, 83, 0, 79, 0], [81, 0, 0, 76, 0, 0, 0, 0],
+        ],
+        bass: ['pizzicato', 'r..r..5.'],
+        comp: ['pizzicato', '0...2...1...2...', 0.6],
+        pad: ['glass', 1.2],
+        drums: { kick: HALF, brush: BACK, shaker: OFF },
+      },
+      meadow: {
+        chords: ['C', 'Am', 'F', 'G', 'Em', 'Am', 'Dm', 'G'], lead: 'kazoo',
+        tune: [
+          [84, 0, 79, 79, 76, 0, 79, 0], [81, 0, 76, 76, 72, 0, 76, 0], [77, 77, 81, 0, 84, 0, 81, 0], [83, 0, 79, 0, 74, 0, 79, 0],
+          [83, 0, 79, 79, 76, 0, 79, 0], [84, 0, 81, 81, 76, 0, 81, 0], [86, 86, 84, 0, 81, 0, 77, 0], [79, 0, 83, 0, 86, 0, 83, 0],
+        ],
+        bass: ['funkbass', 'r.orr.5o'],
+        comp: ['ukulele', '*.*.*.**.*.*.*.*', 0.45],
+        pad: ['strings', 0.8],
+        drums: { kick: FOUR, clap: BACK, snare: BACK, openHat: OFF, shaker: SIXTEENTHS },
+      },
+      finale: {
+        chords: ['C', 'F', 'F', 'C'], lead: 'kazoo',
+        tune: [[79, 79, 91, 0, 88, 0, 84, 0], [84, 0, 81, 0, 84, 0, 0, 0], [89, 89, 88, 0, 84, 0, 86, 0], [84, 0, 79, 79, 84, 0, 0, 0]],
+        bass: ['funkbass', 'r.5.r.5o'],
+        comp: ['ukulele', '*.*.*.**.*.*.*.*', 0.55],
+        pad: ['strings', 0.8],
+        drums: { kick: FOUR, clap: BACK, openHat: OFF, shaker: SIXTEENTHS },
+        call: 'blower',
       },
     },
   },

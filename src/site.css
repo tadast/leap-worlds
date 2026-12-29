@@ -31,10 +31,9 @@ section { padding: 72px 0 0; }
 
 .worlds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 26px 20px; }
 .worlds figure { grid-column: span 2; margin: 0; }
-.worlds figure:nth-child(-n+2) { grid-column: span 3; }
 .worlds img { display: block; width: 100%; height: auto; border-radius: 18px; }
-.characters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.characters img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.characters { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.characters img { display: block; width: calc((100% - 80px) / 5); height: auto; border-radius: 18px; }
 figcaption { padding-top: 10px; }
 figcaption b { display: block; font-size: 23px; }
 
@@ -79,8 +78,8 @@ footer { display: flex; gap: 26px; width: min(1160px, 90vw); margin: 80px auto 0
   .room { max-width: 520px; }
 }
 @media (max-width: 760px) {
-  .worlds figure, .worlds figure:nth-child(-n+2) { grid-column: 1 / -1; }
-  .characters { grid-template-columns: 1fr 1fr; }
+  .worlds figure { grid-column: 1 / -1; }
+  .characters img { width: calc((100% - 20px) / 2); }
   .moves { gap: 7px; }
   section { padding-top: 54px; }
 }

@@ -6,6 +6,8 @@ import { LANES, ACTIONS } from './moves.js';
 const steady = (every, count, types) => Array.from({ length: count }, (_, i) => ({ bar: i * every, types }));
 // In a pick slot, three things hang in the three lanes, and the player goes to the thing that the voice names.
 const picks = (set, count) => Array.from({ length: count }, (_, i) => ({ bar: i * 2, types: LANES, set }));
+// In a maze, the free way changes its lane, and some obstacles are across the full way.
+const maze = [LANES, LANES, ACTIONS, LANES, ACTIONS, LANES].map((types, i) => ({ bar: i * 2, types }));
 const picksAndActions = (sets) => sets.flatMap((set, i) => [{ bar: i * 3, types: LANES, set }, { bar: i * 3 + 2, types: ACTIONS }]);
 
 const world = (id, title, icon, options, parts) => ({
@@ -17,7 +19,9 @@ const world = (id, title, icon, options, parts) => ({
   ],
 });
 
-// `speed` is in units for each second. The music of each world is in `soundtracks.js`.
+// `speed` is in units for each second. `trip` is a second ride for one part only. In the parts of `bucket`,
+// the explorer carries a bucket for the candy. `sounds` has the sound of a hit for the parts where the player hits a thing.
+// `shower` names the things that fall from the sky at the end. The music of each world is in `soundtracks.js`.
 export const WORLDS = [
   world('jungle', 'Lava Jungle', '🌋', { ride: 'run', speed: 12 }, [
     ['river', 'River', steady(2, 6, LANES)],
@@ -43,6 +47,16 @@ export const WORLDS = [
     ['desert', 'Desert', steady(2, 6, LANES)],
     ['pyramid', 'Treasure hunt', picksAndActions(['treasure', 'treasure', 'treasure', 'treasure'])],
     ['nile', 'River Nile', steady(1, 12, [...LANES, ...ACTIONS])],
+  ]),
+  world('halloween', 'Halloween', '🎃', { ride: 'run', speed: 9, trip: { ride: 'train', section: 'train' }, bucket: ['intro', 'village', 'finale'] }, [
+    ['village', 'Trick or treat', picks('candy', 6)],
+    ['train', 'Ghost train', steady(2, 6, ACTIONS)],
+    ['house', 'Haunted house', steady(1, 12, [...LANES, ...ACTIONS])],
+  ]),
+  world('birthday', 'Birthday Party', '🎂', { ride: 'run', speed: 10, shower: 'birthday', sounds: { meadow: { lane: 'smash', jump: 'pop', duck: 'blow' } } }, [
+    ['town', 'Birthday town', picks('party', 6)],
+    ['cake', 'Inside the cake', maze],
+    ['meadow', 'Party outside the town', steady(1, 12, [...LANES, ...ACTIONS])],
   ]),
 ];
 export const worldOf = (id) => WORLDS.find((w) => w.id === id);

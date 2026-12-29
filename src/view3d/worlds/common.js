@@ -22,11 +22,13 @@ export const critter = merge([
 /** Gives the tools that a world needs to put its scenery along the track. */
 export function createBuilder(world, track, seed) {
   const root = new THREE.Group();
+  const far = new THREE.Group(); // moves with the explorer, for things in the sky
+  root.add(far);
   const rnd = random(seed);
   const add = (...m) => root.add(...m);
   const { stage } = track;
   return {
-    root, rnd, add, stage,
+    root, far, rnd, add, stage,
     end: stage + 130, // the scenery stops here
     range: Object.fromEntries(world.sections.map((s) => [s.id, track.sectionRange(s)])),
     side: (min, max) => (rnd() < 0.5 ? -1 : 1) * rnd(min, max),
@@ -43,18 +45,20 @@ export function createBuilder(world, track, seed) {
       x: (i % 3 - 1) * 3, y: top - size[1] / 2 + rnd(-0.02, 0.02), z: -(from + (Math.floor(i / 3) + 0.5) * step),
       s: size, turn: [0, rnd(-0.015, 0.015), 0], color: colors[(Math.floor(i / 3) + i) % colors.length],
     }), { shadow: false }),
-    /** The finale: a round stage and guests that dance on both sides. The track and the camera stay free. */
-    party({ floor, ring, guest = critter, colors }) {
+    /** The finale: a round stage and guests that dance on both sides. The track and the camera stay free. `guest` is one shape or a list. */
+    party({ floor, ring, guest = critter, crowd = 14, colors }) {
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 10.5, 0.5, 28), new THREE.MeshStandardMaterial({ color: floor, roughness: 0.8 }));
       disc.position.set(0, -0.22, -stage);
       disc.receiveShadow = true;
       const edge = new THREE.Mesh(new THREE.TorusGeometry(8.6, 0.14, 6, 48).rotateX(HALF), new THREE.MeshStandardMaterial({ color: ring, emissive: ring, emissiveIntensity: 1.6 }));
       edge.position.set(0, 0.06, -stage);
-      add(disc, edge, scatter(guest, dancing(0.22), 14, (i) => {
-        const a = (i % 2 ? 1 : -1) * (0.75 + Math.floor(i / 2) * 0.2);
+      const guests = [guest].flat(), step = guests.length;
+      add(disc, edge, ...guests.map((shape, k) => scatter(shape, dancing(0.22), Math.ceil((crowd - k) / step), (n) => {
+        const i = n * step + k;
+        const a = (i % 2 ? 1 : -1) * (0.75 + Math.floor(i / 2) * (1.2 / (crowd / 2 - 1)));
         const x = Math.sin(a) * 7, z = Math.cos(a) * 7;
-        return { x, y: 0, z: -stage + z, s: 1 + (i % 3) * 0.12, turn: [0, Math.atan2(-x, -z), 0], color: colors[i % colors.length] };
-      }));
+        return { x, y: 0, z: -stage + z, s: 1 + (i % 3) * 0.12, turn: [0, Math.atan2(-x, -z), 0], color: colors[(n + k) % colors.length] };
+      })));
     },
   };
 }

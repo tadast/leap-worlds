@@ -36,7 +36,7 @@ test('in each world, the sections fill the song without gaps', () => {
 test('in each world, a move comes after its announcement, and the next announcement is not before the hit', () => {
   for (const world of WORLDS) {
     const moves = createMoves(world, seeded(5));
-    assert.equal(moves.length, { jungle: 24, mall: 24, snow: 24, garden: 20, egypt: 26 }[world.id]);
+    assert.equal(moves.length, { jungle: 24, mall: 24, snow: 24, garden: 20, egypt: 26, halloween: 24, birthday: 24 }[world.id]);
     moves.forEach((m, i) => {
       assert.equal(m.hitAt - m.cueAt, m.item ? PICK_LEAD : BAR);
       assert.ok(m.hitAt <= FINALE);
@@ -56,9 +56,9 @@ test('in 300 random games of each world, each lane move changes the lane', () =>
 });
 
 test('in 300 random games, each pick shows three different things of one set, and one is correct', () => {
-  for (const id of ['mall', 'garden', 'egypt']) for (const game of gamesOf(worldOf(id))) {
+  for (const id of ['mall', 'garden', 'egypt', 'halloween', 'birthday']) for (const game of gamesOf(worldOf(id))) {
     const picks = game.filter((m) => m.item);
-    assert.equal(picks.length, { mall: 6, garden: 16, egypt: 4 }[id]);
+    assert.equal(picks.length, { mall: 6, garden: 16, egypt: 4, halloween: 6, birthday: 6 }[id]);
     picks.forEach((m, i) => {
       const names = LANES.map((lane) => m.items[lane]);
       assert.equal(new Set(names).size, 3);
@@ -168,6 +168,13 @@ test('in each world, the explorer meets each obstacle on the beat, and stops on 
     assert.equal(track.distanceAt(-1), 0);
     assert.equal(track.distanceAt(SONG_SECONDS), track.stage);
     for (let t = 0; t < SONG_SECONDS; t += 0.1) assert.ok(track.distanceAt(t + 0.1) >= track.distanceAt(t));
+  }
+});
+
+test('a trip and a bucket belong to parts that exist', () => {
+  for (const world of WORLDS) {
+    const ids = world.sections.map((s) => s.id);
+    for (const id of [...(world.bucket ?? []), ...(world.trip ? [world.trip.section] : [])]) assert.ok(ids.includes(id), `${world.id}: ${id}`);
   }
 });
 

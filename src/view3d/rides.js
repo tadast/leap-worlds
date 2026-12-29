@@ -108,6 +108,45 @@ function camel() {
   return root;
 }
 
+/** A small ghost train. Its engine has a face on the front, and its wagon has a face on the back. */
+function train() {
+  const PURPLE = 0x6a35c4, VIOLET = 0x9b6bff, ORANGE = 0xff8a1f, NIGHT = 0x33205a;
+  const face = (y, z, size) => [
+    ...[-1, 1].flatMap((s) => [
+      part(shape.ball(0.13 * size, 1), NIGHT, { at: [s * 0.24 * size, y + 0.08 * size, z], size: [1, 1.35, 0.4] }), part(shape.ball(0.045 * size, 1), 0xffffff, { at: [s * 0.24 * size + 0.03, y + 0.15 * size, z * 1.03] }),
+      part(shape.ball(0.09 * size, 1), 0xffa0c0, { at: [s * 0.42 * size, y - 0.12 * size, z], size: [1.2, 0.7, 0.3] }),
+    ]),
+    part(new THREE.TorusGeometry(0.12 * size, 0.03 * size, 5, 12, Math.PI), NIGHT, { at: [0, y - 0.1 * size, z], turn: [0, 0, Math.PI] }),
+  ];
+  const body = merge([
+    // The wagon.
+    part(shape.box(1.5, 0.14, 1.9), NIGHT, { at: [0, 0.46, 0] }),
+    ...[-1, 1].flatMap((s) => [part(shape.box(0.12, 0.55, 1.9), PURPLE, { at: [s * 0.72, 0.8, 0] }), part(shape.box(0.18, 0.1, 2), ORANGE, { at: [s * 0.72, 1.1, 0] })]),
+    part(shape.box(1.5, 0.62, 0.12), PURPLE, { at: [0, 0.83, 0.92] }), part(shape.box(1.62, 0.1, 0.2), ORANGE, { at: [0, 1.17, 0.92] }), part(shape.box(1.5, 0.45, 0.12), PURPLE, { at: [0, 0.74, -0.92] }),
+    part(shape.ball(0.5, 2), 0xffffff, { at: [0, 0.8, 0.97], size: [1.15, 0.62, 0.12] }), ...face(0.8, 1.04, 0.8),
+    // The engine.
+    part(shape.box(1.1, 0.14, 1.6), NIGHT, { at: [0, 0.46, -1.95] }), part(shape.tube(0.52, 0.52, 1.5, 16), VIOLET, { at: [0, 1.02, -1.9], turn: [HALF, 0, 0] }),
+    ...[-1.35, -1.95, -2.55].map((z) => part(shape.tube(0.545, 0.545, 0.1, 16), ORANGE, { at: [0, 1.02, z], turn: [HALF, 0, 0] })),
+    part(shape.ball(0.5, 2), 0xffffff, { at: [0, 1.02, -2.66], size: [1, 1, 0.3] }), ...face(1.02, -2.82, 0.85),
+    part(shape.tube(0.2, 0.13, 0.5, 10), NIGHT, { at: [0, 1.7, -2.3] }), part(shape.tube(0.27, 0.22, 0.12, 10), ORANGE, { at: [0, 1.96, -2.3] }), part(shape.ball(0.18, 1), GOLD, { at: [0, 1.58, -1.65] }),
+    part(shape.cone(0.6, 0.6, 4), ORANGE, { at: [0, 0.32, -2.8], turn: [-HALF * 0.75, 0, 0], size: [1.1, 1, 0.6] }),
+  ]);
+  const root = withWheels(body, 0.3, wheelShape(0.3, 0.14, ORANGE), [-2.35, -1.55, -0.6, 0.6].flatMap((z) => [[-0.62, 0.3, z], [0.62, 0.3, z]]));
+  // The smoke looks like small clouds of magic. It is low, so it does not hide the road.
+  const smoke = new THREE.MeshStandardMaterial({ color: 0x9dffc4, emissive: 0x4dff9a, emissiveIntensity: 0.7, flatShading: true });
+  const puffs = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(shape.ball(0.24, 1), smoke); root.add(m); return m; });
+  const { roll } = root.userData;
+  root.userData.roll = (distance) => {
+    roll(distance);
+    puffs.forEach((m, i) => {
+      const u = (distance * 0.11 + i / 4) % 1;
+      m.position.set(Math.sin(u * 5 + i) * 0.25, 2.05 + u * 0.9, -2.3 + u * 1.1);
+      m.scale.setScalar(Math.sin(u * Math.PI) * 1.1 + 0.01);
+    });
+  };
+  return root;
+}
+
 /**
  * The pose of the explorer on each ride. `lift` is the height of the body. `arms` and `legs` are
  * angles, and a positive angle goes to the front. `kick` moves one leg to push the ride.
@@ -117,5 +156,6 @@ export const RIDES = {
   scooter: { create: scooter, lift: 0.36, arms: 1.2, legs: 0, kick: 0.8 },
   cart: { create: cart, lift: 0.42, arms: 1.1, legs: 1.35, kick: 0 },
   camel: { create: camel, lift: 0.72, arms: 0.8, legs: 1.05, kick: 0 },
+  train: { create: train, lift: 0.34, arms: 1.1, legs: 1.35, kick: 0 },
   sleigh: { create: sleigh, lift: -0.12, arms: 0.95, legs: 1.4, kick: 0 },
 };

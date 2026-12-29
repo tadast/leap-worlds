@@ -9,8 +9,10 @@ import * as mall from './worlds/mall.js';
 import * as snow from './worlds/snow.js';
 import * as garden from './worlds/garden.js';
 import * as egypt from './worlds/egypt.js';
+import * as halloween from './worlds/halloween.js';
+import * as birthday from './worlds/birthday.js';
 
-const PARTS = { jungle, mall, snow, garden, egypt };
+const PARTS = { jungle, mall, snow, garden, egypt, halloween, birthday };
 
 /** Changes the color numbers of a sky into color objects. */
 const colors = (sky) => Object.fromEntries(Object.entries(sky).map(([id, s]) => [id, {
@@ -29,7 +31,8 @@ export function createWorldView(world) {
   build(builder);
   const chunks = [];
   builder.root.traverse((m) => { if (m.userData.middle !== undefined) chunks.push(m); });
-  return { world, track, chunks, root: builder.root, sky: colors(sky), blockers: createBlockers() };
+  const trip = world.trip && { ride: world.trip.ride, range: track.sectionRange(world.sections.find((s) => s.id === world.trip.section)) };
+  return { world, track, chunks, trip, far: builder.far, root: builder.root, sky: colors(sky), blockers: createBlockers() };
 }
 
 export function createSky(scene) {
@@ -79,6 +82,7 @@ export function createSky(scene) {
       air.uSize.value = mix(old.air[2], now.air[2], k);
       for (const m of view.chunks) m.visible = m.userData.middle > distance - 45 && m.userData.middle < distance + scene.fog.far + 20;
       sky.position.set(0, 0, -distance);
+      view.far.position.z = -distance;
       sun.position.set(12, 30 - front * 8, -distance + 10 - front * 32); // `front` 1 puts light on the face
       sun.target.position.set(0, 0, -distance - 10);
       lamp.position.set(x, 4.5, -distance + 1.5);
