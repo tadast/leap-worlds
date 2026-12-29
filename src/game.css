@@ -34,8 +34,10 @@ header button { font-size: 16px; background: rgb(16 35 28 / .55) !important; }
 #cards { position: relative; height: 38vh; }
 #cards button { position: absolute; bottom: 0; left: 50%; width: 17vw; height: 23vh; margin: 0 0 0 -8.5vw; padding: 1.4vh .4vw; border-radius: 3.4vh; background: rgb(16 35 28 / .82); color: var(--cream); font-size: min(3.4vh, 1.9vw); font-weight: 900; line-height: 1.1; transform: translateX(calc(var(--place) * 18.5vw + sign(var(--place)) * 4vw)); transition: transform .3s ease-out, width .3s, height .3s, margin .3s; }
 #cards span { display: block; font-size: min(12vh, 11vw); line-height: 1.2; }
+#cards img { display: block; width: auto; height: 100%; max-width: 100%; margin: 0 auto; border-radius: 2.4vh; object-fit: cover; }
 #cards .on { z-index: 1; width: 24vw; height: 31vh; margin-left: -12vw; background: #ffd23f; color: #2a1a22; font-size: min(4.8vh, 2.7vw); box-shadow: 0 1.2vh 0 rgb(0 0 0 / .3); }
 #cards .on span { padding-top: 2vh; font-size: min(17vh, 16vw); }
+#cards .on img, #cards .next img { height: calc(100% - 2.2vh); margin-top: 2.2vh; } /* below the sign */
 #cards .last { animation: enter .35s ease-out; transition: none; } /* this card comes from the other side */
 @keyframes enter { from { opacity: 0; } }
 /* The signs show the two moves of this menu. */

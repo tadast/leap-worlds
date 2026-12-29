@@ -72,14 +72,19 @@ export function createScene(canvas) {
     load,
     /** Shows a world with its ride. */
     show(world) {
+      explorer.ride(world.ride);
       if (view?.world === world) return;
       if (view) view.root.visible = false;
       view = load(world);
       view.root.visible = true;
       obstacles.clear();
       effects.clear();
-      explorer.ride(world.ride);
       explorer.reset();
+    },
+    /** Changes the character. The new one stands on the ground, so the player sees all of it. */
+    become(character) {
+      explorer.become(character.id);
+      explorer.ride('run');
     },
     get quality() { return quality; },
     reset(moves) {

@@ -21,6 +21,7 @@ export function createView() {
     get quality() { return scene.quality; },
     load: scene.load,
     show: scene.show,
+    become: scene.become,
     /** Prepares the view for the moves of a new game. */
     reset(moves) {
       scene.reset(moves);

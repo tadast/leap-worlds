@@ -26,6 +26,7 @@ node --test test/*.mjs
 - `play.html`: the game
 - `motion-test.html`: a test of the motion detection
 - `src/`: the game logic
+- `src/characters.js`: the list of the characters. Their shapes are in `src/view3d/characters/`, one file for each character
 - `src/soundtracks.js`: the music of each world, as data. `src/instruments.js` makes the sounds
 - `src/view3d/`: the 3D picture, with one file for each world in `worlds/`
 - `audio/voice/`: the recorded words

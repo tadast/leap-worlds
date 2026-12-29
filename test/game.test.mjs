@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createMoves, SONG_BARS, SONG_SECONDS, BAR, FINALE, PICK_LEAD, sectionAt } from '../src/song.js';
 import { WORLDS, worldOf } from '../src/worlds.js';
+import { CHARACTERS } from '../src/characters.js';
 import { createJudge } from '../src/judge.js';
 import { createSelector } from '../src/selector.js';
 import { ITEMS, LANES, isLane, wordOf } from '../src/moves.js';
@@ -68,12 +69,17 @@ test('in 300 random games, each pick shows three different things of one set, an
   }
 });
 
+test('the characters are different, and each one has a shape and a picture', () => {
+  assert.equal(new Set(CHARACTERS.map((c) => c.id)).size, CHARACTERS.length);
+  for (const c of CHARACTERS) for (const file of [`src/view3d/characters/${c.id}.js`, c.picture]) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
+});
+
 test('each word and each world has a voice file', () => {
-  const words = [...WORLDS.flatMap((w) => [w.id, ...createMoves(w).map(wordOf)]), ...Object.keys(ITEMS), 'choose', 'again', 'middle', 'ready', 'grape'];
+  const words = [...WORLDS.flatMap((w) => [w.id, ...createMoves(w).map(wordOf)]), ...Object.keys(ITEMS), 'choose', 'level', 'again', 'middle', 'ready', 'grape'];
   for (const w of words) assert.ok(existsSync(new URL(`../audio/voice/${w}.wav`, import.meta.url)), w);
 });
 
-test('in the level menu, a jump chooses and a duck shows the next level', () => {
+test('in a menu, a jump chooses and a duck shows the next card', () => {
   const s = createSelector();
   const at = (action) => s.update({ action });
   assert.equal(at('jump'), null, 'a jump that started before the menu does not count');

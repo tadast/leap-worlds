@@ -1,5 +1,6 @@
 import { createMoves, SONG_SECONDS, sectionAt } from './song.js';
 import { WORLDS } from './worlds.js';
+import { CHARACTERS } from './characters.js';
 import { wordOf } from './moves.js';
 import { createJudge } from './judge.js';
 import { createSelector } from './selector.js';
@@ -15,7 +16,7 @@ const STAND = { lane: 'center', action: 'none', visible: true };
 const voicesReady = loadVoices();
 voicesReady.catch(() => {}); // `begin` shows the error
 const view = createView();
-let audio, player, input, judge, selector, moves = [], world = WORLDS[0];
+let audio, player, input, judge, selector, moves = [], world = WORLDS[0], character = CHARACTERS[0];
 let mode = 'menu'; // menu, prepare, select, play, end
 let paused = false;
 
@@ -61,7 +62,7 @@ async function begin(createInput, button) {
     input = await createInput();
     player = createPlayer(audio, await voicesReady);
     if (input.latency) for (let s = 5; s > 0; s--) { message(String(s), 'Adults: leave the picture'); await wait(1000); }
-    await openLevels();
+    await chooseAll();
   } catch (e) {
     console.error(e);
     $('video').srcObject?.getTracks().forEach((track) => track.stop());
@@ -88,39 +89,59 @@ async function calibrate() {
   message('');
 }
 
-/** The level menu. A duck shows the next level, and a jump chooses. */
-async function openLevels() {
-  await calibrate();
+// The player chooses in two menus: first the character, and then the level.
+const MENUS = {
+  characters: {
+    options: CHARACTERS, sentence: 'choose', current: () => character,
+    set(next) { character = next; view.become(character); },
+    async done() { openMenu(MENUS.levels); },
+  },
+  levels: {
+    options: WORLDS, sentence: 'level', current: () => world,
+    set(next) { world = next; view.show(world); },
+    done: play,
+  },
+};
+let menu;
+
+/** In a menu, a duck shows the next card, and a jump chooses. */
+function openMenu(next) {
+  menu = next;
   mode = 'select';
-  highlight(world, false);
+  $('cards').replaceChildren(...menu.cards);
+  highlight(menu.current(), false);
   show('select');
-  player.say('choose');
+  player.say(menu.sentence);
   selector = createSelector();
 }
 
-function highlight(next, speak = true) {
-  world = next;
-  view.show(world);
+async function chooseAll() {
+  await calibrate();
+  openMenu(MENUS.characters);
+}
+
+function highlight(option, speak = true) {
+  menu.set(option);
   // The cards are in a circle: the chosen one is in the middle, and the next one is on the right.
-  const count = WORLDS.length;
-  [...$('cards').children].forEach((card, i) => {
-    const after = (i - WORLDS.indexOf(world) + count) % count;
+  const count = menu.cards.length;
+  menu.cards.forEach((card, i) => {
+    const after = (i - menu.options.indexOf(option) + count) % count;
     const place = after > count / 2 ? after - count : after;
     card.style.setProperty('--place', place);
     card.className = place === 0 ? 'on' : place === 1 ? 'next' : place === Math.floor(count / 2) ? 'last' : '';
   });
   if (!speak) return;
   player.tick();
-  player.say(world.id);
+  if (option.title) player.say(option.id); // the characters have no names
 }
 
 function navigate(state) {
   if (mode === 'select') $('lost').hidden = state.visible;
   const choice = selector.update(state);
   if (choice === 'choose') {
-    if (mode === 'end') run(openLevels); else run(chooseLevel);
+    run(mode === 'end' ? chooseAll : choose);
   } else if (choice === 'next' && mode === 'select') {
-    highlight(WORLDS[(WORLDS.indexOf(world) + 1) % WORLDS.length]);
+    highlight(menu.options[(menu.options.indexOf(menu.current()) + 1) % menu.options.length]);
   }
 }
 
@@ -130,12 +151,11 @@ function run(action) {
   action().catch((e) => { console.error(e); message('😕', 'Load the page again.'); });
 }
 
-async function chooseLevel() {
-  selector = null;
-  $('cards').children[WORLDS.indexOf(world)].classList.add('chosen');
+async function choose() {
+  menu.cards[menu.options.indexOf(menu.current())].classList.add('chosen');
   player.hit(true);
   await wait(550);
-  await play();
+  await menu.done();
 }
 
 async function play() {
@@ -211,14 +231,16 @@ async function setPaused(value) {
 $('play-camera').onclick = (e) => begin(() => createCameraInput($('video')), e.currentTarget);
 $('play-keyboard').onclick = (e) => begin(async () => createKeyboardInput(), e.currentTarget);
 $('again').onclick = () => { if (mode === 'end') run(async () => { await calibrate(); await play(); }); };
-$('levels').onclick = () => { if (mode === 'end') run(openLevels); };
+$('levels').onclick = () => { if (mode === 'end') run(async () => { await calibrate(); openMenu(MENUS.levels); }); };
+$('characters').onclick = () => { if (mode === 'end') run(chooseAll); };
 // A click on a card also works, for adults.
-$('cards').append(...WORLDS.map((w) => {
+for (const m of Object.values(MENUS)) m.cards = m.options.map((option) => {
   const card = document.createElement('button');
-  card.append(Object.assign(document.createElement('span'), { textContent: w.icon }), w.title);
-  card.onclick = () => { if (mode === 'select' && selector) { highlight(w, false); run(chooseLevel); } };
+  if (option.picture) card.append(Object.assign(new Image(), { src: option.picture, alt: option.text }));
+  else card.append(Object.assign(document.createElement('span'), { textContent: option.icon }), option.title);
+  card.onclick = () => { if (mode === 'select' && selector) { highlight(option, false); run(choose); } };
   return card;
-}));
+});
 $('pause-button').onclick = () => setPaused(true);
 $('continue').onclick = () => setPaused(false);
 document.querySelectorAll('.quit').forEach((b) => (b.onclick = () => location.reload()));
@@ -229,6 +251,7 @@ document.addEventListener('visibilitychange', () => {
   if (mode === 'end') { if (document.hidden) player.pause(); else player.resume(); }
 });
 
+view.become(character);
 view.show(world);
 requestAnimationFrame(frame);
 // The other worlds load one at a time, so the page can draw between them.

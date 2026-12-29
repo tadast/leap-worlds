@@ -18,7 +18,7 @@ ol, ul { margin: 0 0 18px; padding-left: 1.3em; }
 .hero { position: relative; display: grid; align-items: center; min-height: min(88vh, 860px); overflow: hidden; }
 .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% 50%; }
 .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(16 35 28 / .88) 20%, rgb(16 35 28 / .3) 58%, transparent 75%); }
-.hero-text { position: relative; z-index: 1; width: min(560px, 90vw); margin-left: max(5vw, calc((100vw - 1160px) / 2)); padding: 40px 0; font-size: 23px; }
+.hero-text { position: relative; z-index: 1; width: min(500px, 90vw); margin-left: max(5vw, calc((100vw - 1160px) / 2)); padding: 40px 0; font-size: 23px; }
 .hero .note { margin: 26px 0 0; font-size: 18px; }
 
 main { width: min(1160px, 90vw); margin: 0 auto; }
@@ -32,6 +32,8 @@ section { padding: 72px 0 0; }
 .worlds figure { grid-column: span 2; margin: 0; }
 .worlds figure:nth-child(-n+2) { grid-column: span 3; }
 .worlds img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.characters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.characters img { display: block; width: 100%; height: auto; border-radius: 18px; }
 figcaption { padding-top: 10px; }
 figcaption b { display: block; font-size: 23px; }
 
@@ -64,16 +66,20 @@ footer { display: flex; gap: 26px; width: min(1160px, 90vw); margin: 80px auto 0
 .text h2 { margin: 44px 0 14px; font-size: 29px; }
 .lead { font-size: 25px; font-weight: 700; line-height: 1.35; }
 
+/* The text goes below the picture, so that it does not cover a character. */
+@media (max-width: 1160px) {
+  .hero { align-items: end; min-height: 0; }
+  .hero img { position: static; height: 46vh; object-position: 88% 50%; }
+  .hero::after { background: linear-gradient(transparent 30%, var(--night) 46vh); }
+  .hero-text { padding: 0 0 10px; margin-top: -40px; font-size: 21px; }
+}
 @media (max-width: 960px) {
   .prepare { grid-template-columns: minmax(0, 1fr); }
   .room { max-width: 520px; }
 }
 @media (max-width: 760px) {
-  .hero { align-items: end; min-height: 0; }
-  .hero img { position: static; height: 46vh; object-position: 70% 50%; }
-  .hero::after { background: linear-gradient(transparent 30%, var(--night) 46vh); }
-  .hero-text { padding: 0 0 10px; margin-top: -40px; font-size: 21px; }
   .worlds figure, .worlds figure:nth-child(-n+2) { grid-column: 1 / -1; }
+  .characters { grid-template-columns: 1fr 1fr; }
   .moves { gap: 7px; }
   section { padding-top: 54px; }
 }

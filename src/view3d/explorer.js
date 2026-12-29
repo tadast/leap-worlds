@@ -1,100 +1,57 @@
-// The explorer is a girl with brown hair and a kitty dress. The front of the explorer looks to -z.
+// The explorer moves the character that the player selects. The front of the explorer looks to -z.
 import * as THREE from 'three';
 import { BEAT } from '../song.js';
 import { LANE_X } from './track.js';
-import { damp, flat, merge, part, shape } from './kit.js';
+import { damp, flat, merge } from './kit.js';
 import { RIDES } from './rides.js';
+import * as kitty from './characters/kitty.js';
+import * as dino from './characters/dino.js';
+import * as cape from './characters/cape.js';
+import * as alien from './characters/alien.js';
+import * as pirate from './characters/pirate.js';
+import * as butterfly from './characters/butterfly.js';
+import * as guitar from './characters/guitar.js';
+import * as fox from './characters/fox.js';
 
 const JUMP_HEIGHT = 2.1;
 const JUMP_SECONDS = 0.62;
-const SKIN = 0xffe4d2, HAIR = 0x7b4a2b, HAIR_LIGHT = 0x935c38, BLUSH = 0xff9f9a;
-const PINK = 0xff6fae, SUN = 0xffd23f, MINT = 0x35d0b8, VIOLET = 0x9b6bff, SHOE = 0xff4f8b;
 
-/** A white kitty face for the dress. `z` is 1 for the back and -1 for the front. */
-function kitty(y, distance, z, scale, tilt) {
-  const at = (x, up, out) => [x * scale, y + up * scale, z * (distance + out * scale - up * scale * Math.tan(tilt))];
-  const DARK = 0x3a2a3a;
-  return [
-    part(shape.ball(0.3 * scale, 2), 0xffffff, { at: at(0, 0, 0), size: [1.15, 1, 0.3] }),
-    ...[-1, 1].flatMap((side) => [
-      part(shape.cone(0.12 * scale, 0.24 * scale, 4), 0xffffff, { at: at(side * 0.2, 0.3, 0), turn: [0, 0, -side * 0.3], size: [1, 1, 0.5] }),
-      part(shape.cone(0.06 * scale, 0.13 * scale, 4), PINK, { at: at(side * 0.2, 0.29, 0.06), turn: [0, 0, -side * 0.3], size: [1, 1, 0.5] }),
-      part(shape.ball(0.045 * scale, 1), DARK, { at: at(side * 0.13, 0.03, 0.1), size: [1, 1.3, 0.6] }),
-      part(shape.box(0.16 * scale, 0.018 * scale, 0.02), DARK, { at: at(side * 0.3, -0.05, 0.07), turn: [0, 0, side * 0.12] }),
-      part(shape.box(0.16 * scale, 0.018 * scale, 0.02), DARK, { at: at(side * 0.3, -0.11, 0.07), turn: [0, 0, -side * 0.12] }),
-    ]),
-    part(shape.ball(0.04 * scale, 1), PINK, { at: at(0, -0.06, 0.11), size: [1.3, 0.9, 0.6] }),
-  ];
+const FIGURES = { kitty, dino, cape, alien, pirate, butterfly, guitar, fox };
+
+/** Builds the body of a character from its parts. The file `characters/common.js` explains the parts. */
+function createFigure({ torso, head, arm, leg, sway }, material) {
+  const mesh = (parts) => {
+    const m = new THREE.Mesh(merge(parts), material);
+    m.castShadow = true;
+    return m;
+  };
+  const joint = (at, parts) => {
+    const g = new THREE.Group();
+    g.position.set(...at);
+    g.add(mesh(parts));
+    return g;
+  };
+  const figure = {
+    root: new THREE.Group(),
+    torso: joint([0, 0, 0], torso),
+    head: joint([0, 1.86, 0], head),
+    arms: [-1, 1].map((side) => joint([side * 0.36, 1.38, 0], arm(side))),
+    legs: [-1, 1].map((side) => joint([side * 0.16, 0.78, 0], leg(side))),
+    sway: sway.map(({ on, at, parts, rest, sit = rest }) => ({ on, rest, sit, group: joint(at, parts) })),
+  };
+  figure.sway.forEach(({ on, group }) => figure[on].add(group));
+  figure.root.add(figure.torso, figure.head, ...figure.arms, ...figure.legs);
+  return figure;
 }
 
 export function createExplorer() {
   const material = flat({ roughness: 0.7 });
-  const mesh = (parts, at = [0, 0, 0]) => {
-    const m = new THREE.Mesh(merge(parts), material);
-    m.position.set(...at);
-    m.castShadow = true;
-    return m;
-  };
   const root = new THREE.Group();
   const body = new THREE.Group(); // moves up and down, and becomes short for a duck
   root.add(body);
 
-  // The skirt has rows of color, and it is wide at the bottom.
-  const dress = mesh([
-    part(shape.tube(0.25, 0.3, 0.42, 12), PINK, { at: [0, 1.27, 0] }),
-    part(shape.tube(0.16, 0.24, 0.08, 12), 0xffffff, { at: [0, 1.5, 0] }),
-    part(shape.tube(0.31, 0.31, 0.07, 12), 0xffffff, { at: [0, 1.08, 0] }),
-    part(shape.tube(0.3, 0.44, 0.17, 14), MINT, { at: [0, 0.98, 0] }),
-    part(shape.tube(0.45, 0.57, 0.16, 14), SUN, { at: [0, 0.83, 0] }),
-    part(shape.tube(0.58, 0.69, 0.15, 14), VIOLET, { at: [0, 0.69, 0] }),
-    ...kitty(0.86, 0.5, 1, 0.95, 0.65),
-    ...kitty(1.27, 0.28, -1, 0.6, 0),
-  ]);
-  const head = new THREE.Group();
-  head.position.y = 1.86;
-  head.add(mesh([
-    part(shape.ball(0.38, 2), SKIN),
-    ...[-1, 1].flatMap((side) => [
-      part(shape.ball(0.066, 1), 0x3b2415, { at: [side * 0.14, 0.01, -0.35], size: [1, 1.25, 0.7] }),
-      part(shape.ball(0.022, 0), 0xffffff, { at: [side * 0.14 + 0.02, 0.04, -0.4] }),
-      part(shape.ball(0.06, 1), BLUSH, { at: [side * 0.23, -0.1, -0.295], size: [1.1, 0.7, 0.4] }),
-      // The hair at the sides goes down to the shoulders.
-      part(shape.pill(0.13, 0.42), HAIR, { at: [side * 0.36, -0.2, 0.04], turn: [0, 0, side * 0.08] }),
-      part(shape.ball(0.15, 1), HAIR_LIGHT, { at: [side * 0.4, -0.46, 0.05], size: [1, 0.8, 1] }),
-      part(shape.ball(0.2, 1), HAIR, { at: [side * 0.17, 0.27, -0.24], size: [1.15, 0.6, 0.75], turn: [0, 0, side * -0.35] }),
-    ]),
-    part(new THREE.TorusGeometry(0.11, 0.024, 5, 10, Math.PI), 0xc2455a, { at: [0, -0.1, -0.35], turn: [0.2, 0, Math.PI] }),
-    part(shape.ball(0.44, 2), HAIR, { at: [0, 0.08, 0.08], size: [1, 0.96, 0.9] }),
-  ]));
-  // The hair at the back moves with each step.
-  const hair = new THREE.Group();
-  hair.position.set(0, 0.05, 0.25);
-  hair.add(mesh([
-    part(shape.ball(0.4, 2), HAIR, { at: [0, -0.2, 0], size: [1, 0.95, 0.5] }),
-    ...[-0.27, -0.09, 0.09, 0.27].map((x, i) => part(shape.ball(0.16, 1), i % 2 ? HAIR : HAIR_LIGHT, { at: [x, -0.5, 0.02], size: [0.9, 0.85, 0.9] })),
-  ]));
-  head.add(hair);
-
-  const limb = (x, y, parts) => {
-    const g = new THREE.Group();
-    g.position.set(x, y, 0);
-    g.add(mesh(parts));
-    return g;
-  };
-  const arm = (x) => limb(x, 1.38, [
-    part(shape.ball(0.17, 1), SUN, { at: [0, -0.02, 0], size: [1, 0.9, 1] }),
-    part(shape.pill(0.085, 0.42), SKIN, { at: [0, -0.32, 0] }),
-    part(shape.ball(0.11), SKIN, { at: [0, -0.6, 0] }),
-  ]);
-  const leg = (x) => limb(x, 0.78, [
-    part(shape.pill(0.105, 0.42), SKIN, { at: [0, -0.3, 0] }),
-    part(shape.tube(0.12, 0.115, 0.14, 8), 0xffffff, { at: [0, -0.54, 0] }),
-    part(shape.box(0.22, 0.16, 0.36), SHOE, { at: [0, -0.7, -0.06] }),
-  ]);
-  const arms = [arm(-0.36), arm(0.36)];
-  const legs = [leg(-0.16), leg(0.16)];
-  body.add(dress, head, ...arms, ...legs);
-
+  const figures = {};
+  let figure = null;
   const rides = {};
   let ride = null, vehicle = null, park = 0;
   let x = 0, crouch = 0, spin = 0, jumpFrom = null, jumpTo = 0, duckUntil = 0, lastAction = 'none', clock = 0, height = 0;
@@ -108,6 +65,12 @@ export function createExplorer() {
     root,
     get x() { return x; },
     get height() { return height; },
+    /** Selects the character. `id` comes from characters.js. */
+    become(id) {
+      if (figure) body.remove(figure.root);
+      figure = figures[id] ??= createFigure(FIGURES[id].create(), material);
+      body.add(figure.root);
+    },
     /** Selects the ride: 'run' or a name from rides.js. */
     ride(name) {
       if (vehicle) root.remove(vehicle);
@@ -173,14 +136,16 @@ export function createExplorer() {
         if (dancing) { armX = [0, 0]; armZ = [-2.6 - swing * 0.2, 2.6 - swing * 0.2]; }
       } else if (height > 0) { armZ = [-2.4, 2.4]; armX = [0, 0]; legX = [0.7, -0.5]; }
 
+      const { arms, legs, head, torso, sway } = figure;
       arms.forEach((a, i) => a.rotation.set(armX[i], 0, armZ[i]));
       legs.forEach((l, i) => { l.rotation.x = legX[i] * (1 - crouch * 0.4); });
       body.position.y = height + lift + up * (1 - crouch);
       body.scale.set(1 + crouch * 0.14, 1 - crouch * 0.42, 1 + crouch * 0.14);
       body.rotation.x = running && !ride ? -0.1 - crouch * 0.12 : 0;
       head.rotation.x = running ? 0.08 : 0;
-      hair.rotation.x = -0.1 - up * 1.2 - height * 0.12;
-      dress.rotation.y = Math.sin(beat * Math.PI) * (running ? 0.08 : 0.2);
+      const sitting = ride?.legs ? 1 - park : 0;
+      for (const s of sway) s.group.rotation.x = s.rest + (s.sit - s.rest) * sitting - up * 1.2 - height * 0.12;
+      torso.rotation.y = Math.sin(beat * Math.PI) * (running ? 0.08 : 0.2);
       head.rotation.z = Math.sin(beat * Math.PI) * 0.07;
 
       spin = damp(spin, dancing && t > 83 ? 1 : 0, 3, dt);

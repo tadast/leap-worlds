@@ -37,7 +37,7 @@ export async function loadVoices() {
     return [name, await ctx.decodeAudioData(await response.arrayBuffer())];
   };
   return Object.fromEntries(await Promise.all([
-    'left', 'center', 'right', 'jump', 'duck', 'middle', 'ready', 'grape', 'yay1', 'yay2', 'yay3', 'cheer', 'choose', 'again',
+    'left', 'center', 'right', 'jump', 'duck', 'middle', 'ready', 'grape', 'yay1', 'yay2', 'yay3', 'cheer', 'choose', 'level', 'again',
     ...Object.keys(ITEMS), ...WORLDS.map((w) => w.id),
   ].map(load)));
 }
@@ -206,7 +206,7 @@ export function createPlayer(ctx, voices) {
       speech?.stop();
       speech = sample(name);
     },
-    /** A short sound for a step in the level menu. */
+    /** A short sound for a step in a menu. */
     tick() {
       effects.gain.value = 0.9;
       tone(ctx, effects, ctx.currentTime, { type: 'triangle', from: 520, to: 780, glide: 0.06, level: 0.3, decay: 0.14 });

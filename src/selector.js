@@ -1,4 +1,4 @@
-// This module changes the motion of the player into choices in the level menu.
+// This module changes the motion of the player into choices in the two menus.
 
 export function createSelector() {
   let armed = false;
