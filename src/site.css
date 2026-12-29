@@ -31,6 +31,9 @@ section { padding: 72px 0 0; }
 
 .worlds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 26px 20px; }
 .worlds figure { grid-column: span 2; margin: 0; }
+/* One picture alone in the last row looks empty. Then the last four pictures are larger, with two in each row.
+   `:where` keeps the rule weak, so the rule for narrow screens still wins. */
+.worlds figure:where(:nth-child(3n+1):nth-last-child(4), :nth-child(3n+1):nth-last-child(4) ~ *) { grid-column: span 3; }
 .worlds img { display: block; width: 100%; height: auto; border-radius: 18px; }
 .characters { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
 .characters img { display: block; width: calc((100% - 80px) / 5); height: auto; border-radius: 18px; }
