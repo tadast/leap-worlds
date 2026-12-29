@@ -14,7 +14,9 @@ const MIN_DETECTIONS = [0, 15, 20];
 // `angle` 0 is behind the explorer, and PI is in front.
 const CAMERA = {
   menu: { angle: 2.75, radius: 6.2, height: 2.3, look: 1.35, ahead: 0, shift: 1.9 },
+  narrow: { angle: 2.9, radius: 9, height: 2.3, look: -1.8, ahead: 0, shift: 0 }, // the menu on a narrow screen
   select: { angle: Math.PI, radius: 8, height: 2.3, look: 0.1, ahead: 0, shift: 0 },
+  stand: { angle: Math.PI, radius: 8.5, height: 2.3, look: 3, ahead: 0, shift: 0 }, // the text is above the character
   prepare: { angle: 0, radius: 7, height: 4, look: 1.6, ahead: 6, shift: 0 },
   play: { angle: 0, radius: 7.6, height: 4.9, look: 1.5, ahead: 8, shift: 0 },
   end: { angle: 2.9, radius: 6.8, height: 2.4, look: 1.7, ahead: 0, shift: 2.1 },
@@ -52,7 +54,8 @@ export function createScene(canvas) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  const rig = { ...CAMERA.menu };
+  const menuPose = () => (camera.aspect < 1 ? 'narrow' : 'menu');
+  const rig = { ...CAMERA[menuPose()] };
   let last = performance.now(), distance = 0, player = { lane: 'center', action: 'none' }, now = 0;
   const at = new THREE.Vector3();
 
@@ -116,20 +119,20 @@ export function createScene(canvas) {
       const dt = Math.min(frame / 1000, 0.05);
       now += dt;
       player = state;
-      if (frame < 250) slow = damp(slow, frame > 24 || state.rate < MIN_DETECTIONS[quality] ? 1 : 0, 0.6, dt);
+      // The start menu has no detection. A change of the quality is only a disturbance there.
+      if (mode !== 'menu' && frame < 250) slow = damp(slow, frame > 24 || state.rate < MIN_DETECTIONS[quality] ? 1 : 0, 0.6, dt);
       if (slow > 0.6 && quality > 0) { quality -= 1; slow = 0; resize(); }
 
       distance = view.track.distanceAt(t);
       shared.uTime.value = now;
       shared.uDistance.value = distance;
-      const phase = (t > 0 ? t : now) / BEAT;
-      shared.uBeat.value = Math.exp(-(phase % 1) * 4);
+      shared.uBeat.value = t > 0 ? Math.exp(-(t / BEAT % 1) * 4) : 0; // without music, a beat looks like a shake
       explorer.update(dt, { t, now, player, mode, section, distance, bucket: view.world.bucket?.includes(section) });
       obstacles.update(dt, { distance, now, t, explorerX: explorer.x, explorerHeight: explorer.height });
       effects.update(dt, -distance);
       sky.update({ view, t, distance, x: explorer.x, air: effects.air, front: Math.min(1, rig.angle / 2.7) });
 
-      const goal = CAMERA[mode === 'play' && section === 'finale' && t > 82.5 ? 'finale' : mode];
+      const goal = CAMERA[mode === 'play' && section === 'finale' && t > 82.5 ? 'finale' : mode === 'menu' ? menuPose() : mode];
       for (const k of Object.keys(rig)) rig[k] = damp(rig[k], goal[k], mode === 'menu' || mode === 'select' ? 5 : 2.2, dt);
       const x = explorer.x * 0.55;
       camera.position.set(x + Math.sin(rig.angle) * rig.radius, rig.height + shared.uBeat.value * 0.05, -distance + Math.cos(rig.angle) * rig.radius);

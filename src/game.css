@@ -1,5 +1,6 @@
 /* This file styles the page elements above the 3D scene. */
-#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
+#stage.ready #scene { opacity: 1; } /* the first picture comes softly */
 #game { position: absolute; inset: 0; text-shadow: 0 2px 0 rgb(0 0 0 / .35); }
 #game::before { content: ''; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(rgb(10 20 30 / .55), transparent); } /* the text stays clear on a bright world */
 header, #track { position: relative; }
@@ -30,6 +31,8 @@ header button { font-size: 16px; background: rgb(16 35 28 / .55) !important; }
 
 #stage.menus #game > header, #stage.menus #track { display: none; }
 #stage.menus #game::before { display: none; }
+#leave { position: absolute; top: 16px; left: 22px; font-size: 16px; background: rgb(16 35 28 / .55); }
+#stage:not(.menus) #leave { display: none; }
 #select { position: absolute; inset: auto 0 0; padding: 0 3vw 3vh; text-align: center; }
 #cards { position: relative; height: 38vh; }
 #cards button { position: absolute; bottom: 0; left: 50%; width: 17vw; height: 23vh; margin: 0 0 0 -8.5vw; padding: 1.4vh .4vw; border-radius: 3.4vh; background: rgb(16 35 28 / .82); color: var(--cream); font-size: min(3.4vh, 1.9vw); font-weight: 900; line-height: 1.1; transform: translateX(calc(var(--place) * 18.5vw + sign(var(--place)) * 4vw)); transition: transform .3s ease-out, width .3s, height .3s, margin .3s; }
@@ -66,12 +69,35 @@ header button { font-size: 16px; background: rgb(16 35 28 / .55) !important; }
 @media (prefers-reduced-motion: reduce) { #stars .on { animation: none; } @keyframes slide { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
 
 #game video { position: absolute; inset: 104px 22px auto auto; width: 180px; height: auto; border-radius: 14px; }
+#stage.menus video { top: 16px; width: clamp(120px, 20vw, 260px); } /* larger, so that an adult can check the camera */
 #lost { position: absolute; bottom: 42%; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 12px; background: var(--lava); color: var(--night); font-weight: 700; text-shadow: none; }
-#message { position: absolute; inset: 0; display: grid; align-content: start; justify-items: center; padding-top: 14vh; text-align: center; font-weight: 900; text-shadow: 0 .6vh 0 rgb(0 0 0 / .4); }
+#message { pointer-events: none; position: absolute; inset: 0; display: grid; align-content: start; justify-items: center; padding-top: 14vh; text-align: center; font-weight: 900; text-shadow: 0 .6vh 0 rgb(0 0 0 / .4); }
 #message-main { font-size: 22vh; line-height: 1.1; }
 #message-small { padding: 1vh 3vh; border-radius: 2vh; background: rgb(16 35 28 / .8); font-size: 5vh; text-shadow: none; }
-.card { position: absolute; inset: 0; margin: auto; width: min(92vw, 560px); height: fit-content; padding: 32px 36px; border-radius: 24px; background: rgb(16 35 28 / .9); }
+.card { position: absolute; inset: 0; margin: auto; width: min(92vw, 560px); height: fit-content; max-height: calc(100dvh - 24px); overflow: auto; padding: 32px 36px; border-radius: 24px; background: rgb(16 35 28 / .9); }
 #menu { margin-left: max(4vw, 16px); }
+#menu h1 { margin-bottom: 8px; font-size: 56px; font-weight: 900; }
+#menu .lead { font-size: 21px; font-weight: 700; }
+#menu ul { margin: 0 0 18px; padding: 0; list-style: none; }
+.moves { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.moves li { padding: 4px 2px 8px; border-radius: 16px; color: #14211b; text-align: center; font-size: 17px; font-weight: 900; line-height: 1.2; }
+.moves span { display: block; font-size: 36px; }
+.moves .left { background: #6cb9ff; } .moves .center { background: #ffc928; } .moves .right { background: #ff86b0; } .moves .jump { background: #3ddc6b; } .moves .duck { background: #c49cff; }
+.checks li { padding-left: 28px; margin-bottom: 4px; text-indent: -28px; }
+.checks li::before { content: '✓'; display: inline-block; width: 28px; text-indent: 0; color: var(--leaf); font-weight: 900; }
+#menu button { display: block; width: 100%; margin: 0 0 14px; transition: opacity .3s; }
+#play-camera { padding: 15px; border-radius: 18px; font-size: 25px; font-weight: 900; box-shadow: 0 5px 0 #1c8f4d; }
+#play-camera:active { transform: translateY(3px); box-shadow: 0 2px 0 #1c8f4d; }
+#menu .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 18px 0 0; font-size: 16px; }
+/* On a narrow screen the character is above the card. */
+@media (max-aspect-ratio: 1/1) {
+  #menu { margin: auto auto 12px; padding: 20px 22px; }
+  #menu h1 { font-size: 40px; }
+  #menu .lead { font-size: 18px; }
+  .moves li { font-size: 14px; }
+  .moves span { font-size: 26px; }
+  .checks { font-size: 16px; }
+}
 #end { margin-left: max(4vw, 16px); width: min(92vw, 520px); text-align: center; }
 #stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; font-size: 68px; line-height: 1; }
 #stars span { color: rgb(255 246 224 / .18); }

@@ -32,6 +32,7 @@
       <button id="pause-button" class="quiet">Pause</button>
     </header>
     <div id="track"><div id="progress"></div></div>
+    <button id="leave" class="quit quiet">← Back to the start</button>
 
     <div id="cue" hidden>
       <div id="ring"></div>
@@ -58,12 +59,23 @@
 
   <section id="menu" class="card">
     <h1>Leap Worlds</h1>
-    <p>Move with the music for 90 seconds. Step left and right, jump, and duck. Choose a character, and then a level.</p>
-    <p>The child stands about 2.5 m from the camera, with 1 m of free floor on each side. No data about your child leaves this computer.</p>
+    <p class="lead">Move to the music. The character does the same!</p>
+    <ul class="moves">
+      <li class="left"><span aria-hidden="true">←</span>Left</li>
+      <li class="center"><span aria-hidden="true">●</span>Center</li>
+      <li class="right"><span aria-hidden="true">→</span>Right</li>
+      <li class="jump"><span aria-hidden="true">↑</span>Jump</li>
+      <li class="duck"><span aria-hidden="true">↓</span>Duck</li>
+    </ul>
+    <ul class="checks">
+      <li>The child stands about 2.5 m from the camera.</li>
+      <li>1 m of floor is free on each side, without toys and rugs.</li>
+      <li>No data about your child leaves this computer.</li>
+    </ul>
     <button id="play-camera" disabled>Play with the camera</button>
     <button id="play-keyboard" class="quiet" disabled>Play with the arrow keys</button>
     <p id="error" role="alert"></p>
-    <p><a href="index.html">About the game</a> · <a href="privacy.html">Privacy</a> · <a href="motion-test.html">Motion test</a></p>
+    <p class="links"><a href="index.html">About the game</a> <a href="index.html#room">Prepare the room</a> <a href="index.html#tv">Play on a TV</a> <a href="privacy.html">Privacy</a> <a href="motion-test.html">Motion test</a></p>
   </section>
 
   <section id="pause" class="card" hidden>

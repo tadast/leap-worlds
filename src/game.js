@@ -16,8 +16,10 @@ const STAND = { lane: 'center', action: 'none', visible: true };
 const voicesReady = loadVoices();
 voicesReady.catch(() => {}); // `begin` shows the error
 const view = createView();
-let audio, player, input, judge, selector, moves = [], world = WORLDS[0], character = CHARACTERS[0];
-let mode = 'menu'; // menu, prepare, select, play, end
+const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
+// The start menu shows a different character and world each time.
+let audio, player, input, judge, selector, moves = [], world = oneOf(WORLDS), character = oneOf(CHARACTERS);
+let mode = 'menu'; // menu, stand (before a menu), select, prepare (before a level), play, end
 let paused = false;
 
 function message(main, small = '') {
@@ -29,7 +31,7 @@ function message(main, small = '') {
 function show(screen) {
   for (const id of ['menu', 'end', 'pause', 'select']) $(id).hidden = id !== screen;
   $('game').hidden = screen === 'menu';
-  $('stage').classList.toggle('menus', mode === 'select' || mode === 'end');
+  $('stage').classList.toggle('menus', mode !== 'play');
 }
 
 // One loop draws all the modes, so the 3D world is also alive behind the menu.
@@ -51,17 +53,16 @@ function frame() {
   });
 }
 
-async function begin(createInput, button) {
-  const label = button.textContent;
-  const buttons = document.querySelectorAll('#menu button');
-  buttons.forEach((b) => (b.disabled = true));
-  button.textContent = 'Please wait…';
+async function begin(createInput) {
   $('error').textContent = '';
+  mode = 'stand';
+  show(null);
+  message('⏳', 'Please wait…');
   try {
     audio ??= new AudioContext(); // a click must create it
     input = await createInput();
     player = createPlayer(audio, await voicesReady);
-    if (input.latency) for (let s = 5; s > 0; s--) { message(String(s), 'Adults: leave the picture'); await wait(1000); }
+    if (input.latency) for (let s = 5; s > 0; s--) { message(String(s), 'Adults: leave the picture'); player.tick(); await wait(1000); }
     await chooseAll();
   } catch (e) {
     console.error(e);
@@ -70,20 +71,16 @@ async function begin(createInput, button) {
     message('');
     show('menu');
     $('error').textContent = explainCameraError(e);
-  } finally {
-    buttons.forEach((b) => (b.disabled = false));
-    button.textContent = label;
   }
 }
 
-/** The camera must see the player in the middle before the player can move. */
-async function calibrate() {
-  mode = 'prepare';
+/** The camera must see the player in the middle before the player can move. `next` is the mode for this time. */
+async function calibrate(next) {
+  mode = next;
   selector = null;
   stopResults();
   player.stop();
   show(null);
-  $('section').textContent = '';
   if (input.latency) player.say('middle');
   await input.prepare((progress, visible) => message('🧍', visible ? `Stand in the middle · ${Math.round(progress * 100)}%` : 'I cannot see you. Move back a little.'));
   message('');
@@ -116,7 +113,7 @@ function openMenu(next) {
 }
 
 async function chooseAll() {
-  await calibrate();
+  await calibrate('stand');
   openMenu(MENUS.characters);
 }
 
@@ -165,9 +162,6 @@ async function play() {
   // Each game has different moves, so each game needs its own song.
   moves = createMoves(world);
   view.reset(moves);
-  $('score').textContent = 0;
-  $('section').textContent = world.title;
-  $('progress').style.transform = 'scaleX(0)';
   show(null);
   message(world.icon, world.title);
   player.say('ready');
@@ -186,6 +180,7 @@ function start(song) {
   });
   player.start(song);
   mode = 'play';
+  show(null);
   if (document.hidden) setPaused(true);
 }
 
@@ -229,10 +224,13 @@ async function setPaused(value) {
   show(value ? 'pause' : null);
 }
 
-$('play-camera').onclick = (e) => begin(() => createCameraInput($('video')), e.currentTarget);
-$('play-keyboard').onclick = (e) => begin(async () => createKeyboardInput(), e.currentTarget);
-$('again').onclick = () => { if (mode === 'end') run(async () => { await calibrate(); await play(); }); };
-$('levels').onclick = () => { if (mode === 'end') run(async () => { await calibrate(); openMenu(MENUS.levels); }); };
+$('play-camera').onclick = () => begin(() => {
+  message('📷', 'Allow the camera in the browser');
+  return createCameraInput($('video'), () => message('⏳', 'Please wait…'));
+});
+$('play-keyboard').onclick = () => begin(async () => createKeyboardInput());
+$('again').onclick = () => { if (mode === 'end') run(async () => { await calibrate('prepare'); await play(); }); };
+$('levels').onclick = () => { if (mode === 'end') run(async () => { await calibrate('stand'); openMenu(MENUS.levels); }); };
 $('characters').onclick = () => { if (mode === 'end') run(chooseAll); };
 // A click on a card also works, for adults.
 for (const m of Object.values(MENUS)) m.cards = m.options.map((option) => {
@@ -255,8 +253,9 @@ document.addEventListener('visibilitychange', () => {
 view.become(character);
 view.show(world);
 requestAnimationFrame(frame);
+$('stage').classList.add('ready');
 // The other worlds load one at a time, so the page can draw between them.
-const waiting = WORLDS.slice(1);
+const waiting = WORLDS.filter((w) => w !== world);
 (function loadNext() {
   const next = waiting.shift();
   if (next) setTimeout(() => { view.load(next); loadNext(); }, 200);

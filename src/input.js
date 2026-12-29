@@ -28,8 +28,10 @@ export function createKeyboardInput() {
   };
 }
 
-export async function createCameraInput(video) {
+/** Calls onOpen when the camera is open. The model for the moves loads after that. */
+export async function createCameraInput(video, onOpen) {
   await openCamera(video);
+  onOpen();
   const { worker } = await loadPose();
   const detector = createDetector();
   let latest = { lane: 'center', action: 'none', visible: false, phase: 'idle' };
