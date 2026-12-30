@@ -112,7 +112,7 @@ export function createExplorer() {
       clock += dt;
       const way = trip && travel(distance, mode === 'play');
       if (trip) seat = damp(seat, ride ? 1 : 0, 12, dt);
-      const lane = mode === 'select' || mode === 'end' || section === 'finale' && t > 82 ? 'center' : player.lane;
+      const lane = mode === 'stand' || mode === 'select' || mode === 'end' || section === 'finale' && t > 82 ? 'center' : player.lane;
       const target = LANE_X[lane] ?? 0;
       const before = x;
       x = damp(x, target, 13, dt);
