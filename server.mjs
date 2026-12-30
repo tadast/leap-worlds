@@ -6,10 +6,10 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 
 const PORT = Number(process.env.PORT ?? 8124);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4' };
 const HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
-// The pages, and the files in `src`, `audio`, `images`, and `video`. A name cannot start with a dot.
-const ALLOWED = /^\/(?:(?:index|play|privacy|motion-test)\.html|(?:src|audio|images|video)\/(?:[\w-]+\/)*[\w-]+\.(?:js|css|wav|jpg|mp4))$/;
+// The pages, the manifest, and the files in `src`, `audio`, `images`, and `video`. A name cannot start with a dot.
+const ALLOWED = /^\/(?:(?:index|play|privacy|motion-test)\.html|manifest\.webmanifest|(?:src|audio|images|video)\/(?:[\w-]+\/)*[\w-]+\.(?:js|css|wav|jpg|png|mp4))$/;
 
 createServer(async (request, response) => {
   const refuse = (code, text) => response.writeHead(code, { 'content-type': 'text/plain' }).end(text);

@@ -35,3 +35,16 @@ test('the files that the pages use exist, and the paths are relative', () => {
     assert.ok(existsSync(new URL(`../${path.split('#')[0]}`, import.meta.url)), `${page}: ${path}`);
   }
 });
+
+test('the manifest for the home screen uses files that exist, and each icon has the correct size', () => {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  assert.ok(existsSync(new URL(`../${manifest.start_url}`, import.meta.url)));
+  for (const { src, sizes } of [...manifest.icons, { src: 'images/icons/icon-180.png', sizes: '180x180' }]) {
+    const png = readFileSync(new URL(`../${src}`, import.meta.url));
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
+  }
+  for (const page of ['index.html', 'play.html', 'privacy.html']) {
+    assert.match(read(page), /manifest-src 'self'/, page); // without this rule, the browser blocks the manifest
+    assert.match(read(page), /<link rel="manifest"/, page);
+  }
+});

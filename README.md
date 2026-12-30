@@ -24,6 +24,7 @@ node --test test/*.mjs
 
 - `index.html`, `privacy.html`: the landing page and the privacy statement
 - `play.html`: the game
+- `manifest.webmanifest`, `images/icons/`: the name and the icons for the home screen of a phone or a tablet
 - `motion-test.html`: a test of the motion detection
 - `src/`: the game logic
 - `src/characters.js`: the list of the characters. Their shapes are in `src/view3d/characters/`, one file for each character
